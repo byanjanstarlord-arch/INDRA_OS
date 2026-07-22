@@ -1,8 +1,6 @@
 # INDRA OS
 
-<!-- Add your landing page image here -->
-
-![Landing Page](assets/screenshots/landing-page.png)
+![alt text](image.png)
 
 ## Overview
 
