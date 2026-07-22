@@ -1,0 +1,718 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Risk Intelligence | INDRA OS{% endblock %}
+{% block breadcrumb %}Risk Intelligence{% endblock %}
+
+{% block content %}
+<!-- Include CDNs inside content block -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Link custom Risk Intelligence CSS -->
+<link rel="stylesheet" href="{% static 'css/risk-intelligence.css' %}?v=1.2">
+
+<!-- Top Action Header Row -->
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; margin-top: -12px;">
+    <div>
+        <h1 style="font-size: 20px; font-weight: 800; color: var(--text-primary); margin: 0;">Risk Intelligence</h1>
+        <p style="font-size: 12px; color: var(--text-secondary); margin: 2px 0 0 0;">AI-powered risk detection, prediction & mitigation</p>
+    </div>
+</div>
+
+<!-- Filters Bar -->
+<div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--border-radius-lg); padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; box-shadow: var(--shadow-sm);">
+    <div style="display: flex; align-items: center; gap: 8px;">
+        <select class="filter-select" id="select-plant">
+            <option>All Plants</option>
+            <option>Main Plant (Houston)</option>
+        </select>
+        
+        <select class="filter-select" id="select-zone">
+            <option value="All Zones">All Zones</option>
+            <option value="Zone A">Zone A (Storage Tank)</option>
+            <option value="Zone B">Zone B (Utility Area)</option>
+            <option value="Zone C">Zone C (Boiler House)</option>
+            <option value="Zone D">Zone D (Turbine Area)</option>
+        </select>
+
+        <select class="filter-select" id="select-type">
+            <option value="All Risk Types">All Risk Types</option>
+            <option value="Operational">Operational</option>
+            <option value="Environmental">Environmental</option>
+            <option value="Safety">Safety</option>
+            <option value="Equipment">Equipment</option>
+            <option value="Compliance">Compliance</option>
+        </select>
+
+        <select class="filter-select" id="select-status">
+            <option value="Risk Status: All">Risk Status: All</option>
+            <option value="Normal">Risk Status: Normal</option>
+            <option value="Warning">Risk Status: Warning</option>
+            <option value="Critical">Risk Status: Critical</option>
+        </select>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 8px;">
+        <div style="display: flex; align-items: center; gap: 8px; border: 1px solid var(--border); padding: 6px 12px; border-radius: 6px; font-size: 11px; color: var(--text-secondary); cursor: pointer; font-weight: 700; background: #ffffff;" onclick="alert('Configuring timeframe query...')">
+            <i data-lucide="calendar" style="width: 14px; height: 14px;"></i>
+            <span>May 17 - May 24, 2025</span>
+        </div>
+
+        <button class="btn btn-secondary" style="padding: 6px 10px; font-size: 11px; font-weight: 700;" onclick="alert('Configuring advanced criteria...')">
+            <i data-lucide="sliders-horizontal" style="width: 13px; height: 13px;"></i>
+            <span>Filters</span>
+        </button>
+
+        <!-- Scenario studio runner drawer trigger -->
+        <button class="btn" style="background: rgba(139, 92, 246, 0.1); color: #8b5cf6; border: 1px solid rgba(139, 92, 246, 0.2); padding: 6px 12px; font-size: 11px; font-weight: 700;" onclick="toggleDrillDrawer()">
+            <i data-lucide="play" style="width: 13px; height: 13px;"></i>
+            <span>Run Drill Studio</span>
+        </button>
+
+        <a href="/ai-assistant/" class="btn btn-secondary" style="padding: 6px 12px; font-size: 11px; font-weight: 700; color: #8b5cf6; border-color: rgba(139, 92, 246, 0.2); display: inline-flex; align-items: center; gap: 4px; text-decoration: none;">
+            <i data-lucide="cpu" style="width: 13px; height: 13px;"></i>
+            <span>AI Risk Assistant</span>
+        </a>
+
+        <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 11px; font-weight: 700;" onclick="alert('Exporting PDF Risk Assessment Report...')">
+            <i data-lucide="download" style="width: 13px; height: 13px;"></i>
+            <span>Export Report</span>
+        </button>
+    </div>
+</div>
+
+<!-- KPI Cards row (6 cards with custom inline sparklines) -->
+<div class="risk-kpi-row">
+    <div class="risk-kpi-card" style="border-left: 4px solid var(--danger);">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--text-muted);">Overall Risk Score</span>
+            <i data-lucide="shield-alert" style="color: var(--danger); width: 14px; height: 14px;"></i>
+        </div>
+        <div style="margin-top: 6px;">
+            <div style="font-size: 20px; font-weight: 800; color: var(--text-primary);">72 <span style="font-size:12px; color:var(--text-muted); font-weight:500;">/100</span></div>
+            <div style="font-size: 10px; font-weight: 700; color: var(--danger); margin-top: 2px;">High Risk</div>
+        </div>
+        <svg class="risk-kpi-sparkline" viewBox="0 0 100 30">
+            <path d="M0,25 Q15,5 30,20 T60,10 T90,5 L100,5 L100,30 L0,30 Z" fill="rgba(239, 68, 68, 0.05)" stroke="var(--danger)" stroke-width="1.5"></path>
+        </svg>
+    </div>
+
+    <div class="risk-kpi-card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--text-muted);">Critical Risks</span>
+            <i data-lucide="alert-triangle" style="color: var(--danger); width: 14px; height: 14px;"></i>
+        </div>
+        <div style="margin-top: 6px;">
+            <div style="font-size: 20px; font-weight: 800; color: var(--text-primary);">07</div>
+            <div style="font-size: 10px; font-weight: 700; color: var(--danger); margin-top: 2px;">&uarr; 2 from yesterday</div>
+        </div>
+        <svg class="risk-kpi-sparkline" viewBox="0 0 100 30">
+            <path d="M0,25 Q15,10 30,15 T60,5 T90,2 L100,2 L100,30 L0,30 Z" fill="rgba(239, 68, 68, 0.05)" stroke="var(--danger)" stroke-width="1.5"></path>
+        </svg>
+    </div>
+
+    <div class="risk-kpi-card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--text-muted);">High Risks</span>
+            <i data-lucide="alert-circle" style="color: var(--warning); width: 14px; height: 14px;"></i>
+        </div>
+        <div style="margin-top: 6px;">
+            <div style="font-size: 20px; font-weight: 800; color: var(--text-primary);">18</div>
+            <div style="font-size: 10px; font-weight: 700; color: var(--success); margin-top: 2px;">&darr; 3 from yesterday</div>
+        </div>
+        <svg class="risk-kpi-sparkline" viewBox="0 0 100 30">
+            <path d="M0,5 Q15,20 30,15 T60,25 T90,28 L100,28 L100,30 L0,30 Z" fill="rgba(34, 197, 94, 0.05)" stroke="var(--success)" stroke-width="1.5"></path>
+        </svg>
+    </div>
+
+    <div class="risk-kpi-card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--text-muted);">Medium Risks</span>
+            <i data-lucide="info" style="color: #eab308; width: 14px; height: 14px;"></i>
+        </div>
+        <div style="margin-top: 6px;">
+            <div style="font-size: 20px; font-weight: 800; color: var(--text-primary);">42</div>
+            <div style="font-size: 10px; font-weight: 700; color: var(--success); margin-top: 2px;">&darr; 5 from yesterday</div>
+        </div>
+        <svg class="risk-kpi-sparkline" viewBox="0 0 100 30">
+            <path d="M0,10 Q15,25 30,15 T60,28 T90,25 L100,25 L100,30 L0,30 Z" fill="rgba(34, 197, 94, 0.05)" stroke="var(--success)" stroke-width="1.5"></path>
+        </svg>
+    </div>
+
+    <div class="risk-kpi-card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--text-muted);">Low Risks</span>
+            <i data-lucide="check-circle" style="color: var(--success); width: 14px; height: 14px;"></i>
+        </div>
+        <div style="margin-top: 6px;">
+            <div style="font-size: 20px; font-weight: 800; color: var(--text-primary);">112</div>
+            <div style="font-size: 10px; font-weight: 700; color: var(--danger); margin-top: 2px;">&uarr; 8 from yesterday</div>
+        </div>
+        <svg class="risk-kpi-sparkline" viewBox="0 0 100 30">
+            <path d="M0,25 Q15,10 30,18 T60,8 T90,5 L100,5 L100,30 L0,30 Z" fill="rgba(239, 68, 68, 0.05)" stroke="var(--danger)" stroke-width="1.5"></path>
+        </svg>
+    </div>
+
+    <div class="risk-kpi-card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--text-muted);">Risks Mitigated</span>
+            <i data-lucide="shield-check" style="color: var(--primary); width: 14px; height: 14px;"></i>
+        </div>
+        <div style="margin-top: 6px;">
+            <div style="font-size: 20px; font-weight: 800; color: var(--text-primary);">24</div>
+            <div style="font-size: 10px; font-weight: 700; color: var(--primary); margin-top: 2px;">This week</div>
+        </div>
+        <svg class="risk-kpi-sparkline" viewBox="0 0 100 30">
+            <path d="M0,20 Q15,5 30,15 T60,5 T90,8 L100,8 L100,30 L0,30 Z" fill="rgba(37, 99, 235, 0.05)" stroke="var(--primary)" stroke-width="1.5"></path>
+        </svg>
+    </div>
+</div>
+
+<!-- Main Split Grid Content Area -->
+<div class="risk-main-grid">
+
+    <!-- Column 1: Top Risk Heatmap (By Zone) -->
+    <div class="risk-map-card">
+        <div style="padding: 16px 20px; border-bottom: 1px solid rgba(255,255,255,0.06); display: flex; justify-content: space-between; align-items: center; background: rgba(15,23,42,0.95); z-index: 10;">
+            <span style="font-size: 13px; font-weight: 700; color: #ffffff;">Top Risk Heatmap <span style="font-weight:500; opacity:0.6;">(By Zone)</span></span>
+            <i data-lucide="maximize-2" style="width: 14px; height: 14px; color: rgba(255,255,255,0.6); cursor: pointer;" onclick="alert('Expanding heatmap...')"></i>
+        </div>
+
+        <div class="map-viewport" id="risk-map-viewport">
+            <!-- Sidebar levels indicator -->
+            <div class="risk-map-sidebar">
+                <span style="font-size: 9px; font-weight: 800; color: rgba(255,255,255,0.4); text-transform: uppercase; margin-bottom: 4px;">Risk Level</span>
+                <div class="risk-level-row" onclick="alert('Filtering Critical risks...')">
+                    <span class="risk-level-badge critical"></span> <span>Critical</span>
+                </div>
+                <div class="risk-level-row" onclick="alert('Filtering High risks...')">
+                    <span class="risk-level-badge high"></span> <span>High</span>
+                </div>
+                <div class="risk-level-row" onclick="alert('Filtering Medium risks...')">
+                    <span class="risk-level-badge medium"></span> <span>Medium</span>
+                </div>
+                <div class="risk-level-row" onclick="alert('Filtering Low risks...')">
+                    <span class="risk-level-badge low"></span> <span>Low</span>
+                </div>
+                <div class="risk-level-row" onclick="alert('Filtering Minimal risks...')">
+                    <span class="risk-level-badge minimal"></span> <span>Minimal</span>
+                </div>
+            </div>
+
+            <!-- Blueprint Map Background -->
+            <img src="{% static 'images/factory_blueprint.png' %}" alt="Factory Blueprint" class="map-bg-image" id="risk-map-bg">
+
+            <!-- Overlay colored zone boxes -->
+            <div id="risk-map-overlays" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
+                <!-- Dynamic wireframe risk boxes generated by JS -->
+            </div>
+
+            <!-- Zoom actions -->
+            <div class="map-zoom-controls">
+                <button class="map-zoom-btn" onclick="zoomMap(1.2)">+</button>
+                <button class="map-zoom-btn" onclick="zoomMap(0.8)">-</button>
+                <button class="map-zoom-btn" onclick="resetMap()">⟳</button>
+            </div>
+        </div>
+
+        <!-- Toggles at the bottom -->
+        <div style="background: rgba(15,23,42,0.95); border-top: 1px solid rgba(255,255,255,0.06); padding: 8px 16px; display: flex; justify-content: space-between; align-items: center; z-index: 10;">
+            <div style="display: flex; gap: 6px;">
+                <button class="map-btn-toggle" onclick="setRiskMapMode('2d', this)">2D View</button>
+                <button class="map-btn-toggle active" onclick="setRiskMapMode('3d', this)">3D View</button>
+            </div>
+            <span style="font-size: 9px; color: rgba(255,255,255,0.5); font-weight: 700;">Drag viewport to rotate 3D grid</span>
+        </div>
+    </div>
+
+    <!-- Column 2: Analytics Cards -->
+    <div style="display: flex; flex-direction: column; gap: 20px;">
+        
+        <!-- Risk Trend -->
+        <div class="card" style="flex: 1; display: flex; flex-direction: column; justify-content: space-between; min-height: 230px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <span style="font-size: 13px; font-weight: 800; color: var(--text-primary);">Risk Trend <span style="font-weight:500; color:var(--text-muted);">(Last 7 Days)</span></span>
+                <select style="border: 1px solid var(--border); font-size: 10px; font-weight: 700; padding: 4px 8px; border-radius: 4px;">
+                    <option>Overall Risk Score</option>
+                    <option>Operational Risks</option>
+                </select>
+            </div>
+            <div style="flex-grow: 1; height: 140px; position: relative;">
+                <canvas id="risk-trend-chart"></canvas>
+            </div>
+        </div>
+
+        <!-- Risk Breakdown by Type -->
+        <div class="card" style="flex: 1; display: flex; flex-direction: column; justify-content: space-between; min-height: 230px;">
+            <span style="font-size: 13px; font-weight: 800; color: var(--text-primary); margin-bottom: 12px; display: block;">Risk Breakdown by Type</span>
+            
+            <div style="display: flex; align-items: center; gap: 20px; flex-grow: 1;">
+                <div style="width: 110px; height: 110px; position: relative; flex-shrink: 0;">
+                    <canvas id="risk-breakdown-chart"></canvas>
+                </div>
+                
+                <div style="display: flex; flex-direction: column; gap: 8px; flex-grow: 1; font-size: 11px; font-weight: 700; color: var(--text-secondary);">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="display:flex; align-items:center; gap:6px;"><span style="width:8px; height:8px; border-radius:50%; background:#3b82f6; display:block;"></span> Operational</span>
+                        <span>35% <span style="font-weight:500; color:var(--text-muted);">(28)</span></span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="display:flex; align-items:center; gap:6px;"><span style="width:8px; height:8px; border-radius:50%; background:#10b981; display:block;"></span> Environmental</span>
+                        <span>25% <span style="font-weight:500; color:var(--text-muted);">(20)</span></span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="display:flex; align-items:center; gap:6px;"><span style="width:8px; height:8px; border-radius:50%; background:#fbbf24; display:block;"></span> Safety</span>
+                        <span>20% <span style="font-weight:500; color:var(--text-muted);">(16)</span></span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="display:flex; align-items:center; gap:6px;"><span style="width:8px; height:8px; border-radius:50%; background:#8b5cf6; display:block;"></span> Equipment</span>
+                        <span>12% <span style="font-weight:500; color:var(--text-muted);">(10)</span></span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="display:flex; align-items:center; gap:6px;"><span style="width:8px; height:8px; border-radius:50%; background:#ef4444; display:block;"></span> Compliance</span>
+                        <span>8% <span style="font-weight:500; color:var(--text-muted);">(6)</span></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Column 3: Critical Lists & Insights -->
+    <div style="display: flex; flex-direction: column; gap: 20px;">
+        
+        <!-- Top Critical Risks -->
+        <div class="card" style="padding: 16px 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 12px;">
+                <span style="font-size: 12px; font-weight: 800; color: var(--text-primary);">Top Critical Risks</span>
+                <a href="#" style="font-size: 11px; font-weight: 700; color: var(--primary); text-decoration: none;" onclick="event.preventDefault(); alert('Viewing all critical parameters...')">View All</a>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                <div style="display: flex; align-items: center; gap: 10px; padding-bottom: 6px; border-bottom: 1px solid rgba(0,0,0,0.03);">
+                    <i data-lucide="cloud-lightning" style="color: var(--danger); width: 16px; height: 16px; flex-shrink: 0;"></i>
+                    <div style="flex-grow: 1; font-size: 11px;">
+                        <div style="display:flex; justify-content:space-between; font-weight:700; color:var(--text-primary);">
+                            <span>Methane Leak Risk</span>
+                            <span>92%</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; font-size:9px; color:var(--text-muted); margin-top:2px;">
+                            <span>Boiler House - Zone C</span>
+                            <span class="badge badge-error" style="font-size: 7px; padding: 0 4px;">Critical</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; align-items: center; gap: 10px; padding-bottom: 6px; border-bottom: 1px solid rgba(0,0,0,0.03);">
+                    <i data-lucide="thermometer" style="color: var(--danger); width: 16px; height: 16px; flex-shrink: 0;"></i>
+                    <div style="flex-grow: 1; font-size: 11px;">
+                        <div style="display:flex; justify-content:space-between; font-weight:700; color:var(--text-primary);">
+                            <span>High Temperature Risk</span>
+                            <span>89%</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; font-size:9px; color:var(--text-muted); margin-top:2px;">
+                            <span>Turbine Area - Unit 3</span>
+                            <span class="badge badge-error" style="font-size: 7px; padding: 0 4px;">Critical</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; align-items: center; gap: 10px; padding-bottom: 6px; border-bottom: 1px solid rgba(0,0,0,0.03);">
+                    <i data-lucide="gauge" style="color: var(--danger); width: 16px; height: 16px; flex-shrink: 0;"></i>
+                    <div style="flex-grow: 1; font-size: 11px;">
+                        <div style="display:flex; justify-content:space-between; font-weight:700; color:var(--text-primary);">
+                            <span>Overpressure Risk</span>
+                            <span>88%</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; font-size:9px; color:var(--text-muted); margin-top:2px;">
+                            <span>Compressor - Unit 2</span>
+                            <span class="badge badge-error" style="font-size: 7px; padding: 0 4px;">Critical</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <i data-lucide="wrench" style="color: var(--danger); width: 16px; height: 16px; flex-shrink: 0;"></i>
+                    <div style="flex-grow: 1; font-size: 11px;">
+                        <div style="display:flex; justify-content:space-between; font-weight:700; color:var(--text-primary);">
+                            <span>Structural Failure Risk</span>
+                            <span>87%</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; font-size:9px; color:var(--text-muted); margin-top:2px;">
+                            <span>Storage Tank - T-101A</span>
+                            <span class="badge badge-error" style="font-size: 7px; padding: 0 4px;">Critical</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Risk Insights -->
+        <div class="card" style="padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; background: linear-gradient(135deg, rgba(99, 102, 241, 0.04) 0%, rgba(139, 92, 246, 0.04) 100%); border: 1px solid rgba(99, 102, 241, 0.12);">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 8px;">
+                <span style="font-size: 12px; font-weight: 800; color: var(--text-primary); display: flex; align-items: center; gap: 6px;">
+                    <i data-lucide="sparkles" style="color:#8b5cf6; width:15px; height:15px;"></i> AI Risk Insights
+                </span>
+                <a href="#" style="font-size: 11px; font-weight: 700; color: var(--primary); text-decoration: none;" onclick="event.preventDefault(); alert('Loading advanced parameters logs...')">View All</a>
+            </div>
+
+            <div style="display: flex; gap: 10px; font-size: 11px; color: var(--text-secondary); line-height: 1.5;">
+                <i data-lucide="info" style="color: #8b5cf6; width: 16px; height: 16px; flex-shrink: 0; margin-top: 2px;"></i>
+                <p style="margin:0;">AI has detected an increasing trend in gas concentration near Boiler House - Zone C. Combined with active hot work permits and wind direction, the risk of explosion is high in the next 18 minutes.</p>
+            </div>
+
+            <!-- Recommended Actions checklist -->
+            <div style="display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--border); padding-top: 10px;">
+                <span style="font-size: 9px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px; display: block;">Recommended Actions</span>
+                
+                <div class="risk-check-item" onclick="toggleRiskAction(this)">
+                    <input type="checkbox"> <span>Evacuate non-essential personnel from Zone C</span>
+                </div>
+                <div class="risk-check-item" onclick="toggleRiskAction(this)">
+                    <input type="checkbox"> <span>Suspend hot work activities</span>
+                </div>
+                <div class="risk-check-item" onclick="toggleRiskAction(this)">
+                    <input type="checkbox"> <span>Increase ventilation in affected area</span>
+                </div>
+                <div class="risk-check-item" onclick="toggleRiskAction(this)">
+                    <input type="checkbox"> <span>Continuous monitoring recommended</span>
+                </div>
+            </div>
+
+            <button class="btn btn-secondary" style="width: 100%; justify-content: center; font-size: 11px; font-weight: 700;" onclick="alert('PDF assessment report queued for generation...')">
+                Generate Risk Report
+            </button>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Bottom Row: Risk Register Table -->
+<div class="sensor-table-card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 16px;">
+        <div>
+            <h3 style="font-size: 15px; font-weight: 800; color: var(--text-primary); margin: 0;">Risk Register</h3>
+            <p style="font-size: 11px; color: var(--text-secondary); margin: 2px 0 0 0;">Real-time critical hazard tracker</p>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <div style="position: relative;">
+                <i data-lucide="search" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: var(--text-muted);"></i>
+                <input type="text" id="risk-search" placeholder="Search risks..." style="padding: 6px 12px 6px 30px; border: 1px solid var(--border); border-radius: 6px; font-size: 11px; outline: none; width: 180px; font-weight: 600;">
+            </div>
+            
+            <button class="btn btn-secondary" style="padding: 6px 10px;" onclick="alert('Filtering advanced parameters...')">
+                <i data-lucide="sliders-horizontal" style="width: 14px; height: 14px;"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div style="overflow-x: auto; margin: 0 -24px; padding: 0 24px;">
+        <table class="table" style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+                <tr>
+                    <th style="padding: 12px 16px; font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; border-bottom: 2px solid var(--border);">Risk ID</th>
+                    <th style="padding: 12px 16px; font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; border-bottom: 2px solid var(--border);">Risk Title</th>
+                    <th style="padding: 12px 16px; font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; border-bottom: 2px solid var(--border);">Location</th>
+                    <th style="padding: 12px 16px; font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; border-bottom: 2px solid var(--border);">Risk Type</th>
+                    <th style="padding: 12px 16px; font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; border-bottom: 2px solid var(--border);">Likelihood</th>
+                    <th style="padding: 12px 16px; font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; border-bottom: 2px solid var(--border);">Impact</th>
+                    <th style="padding: 12px 16px; font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; border-bottom: 2px solid var(--border);">Risk Score</th>
+                    <th style="padding: 12px 16px; font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; border-bottom: 2px solid var(--border); text-align:center;">Trend</th>
+                    <th style="padding: 12px 16px; font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; border-bottom: 2px solid var(--border);">Status</th>
+                    <th style="padding: 12px 16px; font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; border-bottom: 2px solid var(--border);">Last Updated</th>
+                </tr>
+            </thead>
+            <tbody id="risk-table-body">
+                <!-- Rendered dynamically by JS -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; font-size: 11px; font-weight: 700; color: var(--text-secondary);">
+        <span id="risk-entries-text">Showing 1 to 5 of 87 entries</span>
+        <div style="display: flex; gap: 4px;">
+            <button class="btn btn-secondary" style="padding: 4px 8px; font-size:11px;" onclick="alert('First page')">&lt;</button>
+            <button class="btn btn-primary" style="padding: 4px 10px; font-size:11px; min-width: 28px;">1</button>
+            <button class="btn btn-secondary" style="padding: 4px 10px; font-size:11px; min-width: 28px;" onclick="alert('Page 2')">2</button>
+            <button class="btn btn-secondary" style="padding: 4px 10px; font-size:11px; min-width: 28px;" onclick="alert('Page 3')">3</button>
+            <span style="color: var(--text-muted); padding: 0 4px;">...</span>
+            <button class="btn btn-secondary" style="padding: 4px 10px; font-size:11px; min-width: 28px;" onclick="alert('Page 18')">18</button>
+            <button class="btn btn-secondary" style="padding: 4px 8px; font-size:11px;" onclick="alert('Next page')">&gt;</button>
+        </div>
+    </div>
+</div>
+
+<!-- ==================================================== -->
+<!-- SLIDE-OVER DRAWER: SCENARIO PLAYBACK & DRILS -->
+<!-- ==================================================== -->
+<div class="drill-drawer-backdrop" id="drill-backdrop"></div>
+<div class="drill-drawer" id="drill-drawer">
+    <div style="padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: #fafafa;">
+        <div>
+            <h3 style="margin: 0; font-size: 15px; font-weight: 800; color: var(--text-primary);">Scenario Studio & Drills</h3>
+            <p style="margin: 2px 0 0 0; font-size: 11px; color: var(--text-secondary);">Load and execute simulated hazard events</p>
+        </div>
+        <button style="background: none; border: none; font-size: 20px; cursor: pointer; color: var(--text-muted);" onclick="toggleDrillDrawer()">&times;</button>
+    </div>
+
+    <!-- Scrollable Drawer Content -->
+    <div style="flex-grow: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 24px;">
+        
+        <!-- Timeline Playback Controls -->
+        <div class="card" style="box-shadow: none; border: 1px solid var(--border); background: #fafafa;">
+            <h4 style="margin: 0 0 14px 0; font-size: 12px; font-weight: 800; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em;">Timeline Playback</h4>
+            
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+                <div style="display: flex; justify-content: space-between; font-size: 12px;">
+                    <span style="color: var(--text-secondary);">Status:</span>
+                    <span id="playback-status-badge" class="badge badge-secondary">Stopped</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 12px;">
+                    <span style="color: var(--text-secondary);">Active Scenario:</span>
+                    <span id="active-scenario-name" style="font-weight: 700; color: var(--text-primary);">None</span>
+                </div>
+                
+                <div>
+                    <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--text-secondary); margin-bottom: 4px;">
+                        <span>Progress</span>
+                        <span id="timeline-time-label">0s / 0s</span>
+                    </div>
+                    <div style="height: 6px; background: var(--border); border-radius: 3px; overflow: hidden;">
+                        <div id="timeline-progress-bar" style="height: 100%; width: 0%; background: var(--primary); transition: width 0.3s;"></div>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px;">
+                    <button class="btn btn-secondary" id="btn-play" onclick="controlPlayback('start')" disabled style="justify-content: center;">
+                        <i data-lucide="play" style="width: 14px; height: 14px;"></i>
+                    </button>
+                    <button class="btn btn-secondary" id="btn-pause" onclick="controlPlayback('pause')" disabled style="justify-content: center;">
+                        <i data-lucide="pause" style="width: 14px; height: 14px;"></i>
+                    </button>
+                    <button class="btn btn-secondary" id="btn-stop" onclick="controlPlayback('stop')" disabled style="justify-content: center;">
+                        <i data-lucide="square" style="width: 14px; height: 14px;"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ingest Scenario Form -->
+        <div class="card" style="box-shadow: none; border: 1px solid var(--border);">
+            <h4 style="margin: 0 0 14px 0; font-size: 12px; font-weight: 800; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em;">Ingest Scenario Config</h4>
+            <form id="upload-scenario-form" method="POST" enctype="multipart/form-data" onsubmit="uploadScenario(event)" style="display: flex; flex-direction: column; gap: 12px;">
+                {% csrf_token %}
+                <input type="file" name="json_file" accept=".json" required style="font-size: 11px; border: 1px dashed var(--border); border-radius: 6px; padding: 12px; text-align: center; cursor: pointer; background: #fafafa; width:100%; box-sizing:border-box;">
+                <button type="submit" class="btn btn-primary" style="justify-content: center; padding: 8px; font-size:11px;">
+                    <i data-lucide="upload" style="width: 12px; height: 12px;"></i>
+                    <span>Upload & Ingest</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- Scenario Library List -->
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+            <h4 style="margin: 0; font-size: 12px; font-weight: 800; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em;">Scenario Library</h4>
+            
+            {% if scenarios %}
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    {% for scenario in scenarios %}
+                        <div style="padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: #ffffff; display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+                            <div style="flex-grow: 1; min-width: 0;">
+                                <span class="badge" style="font-size: 8px; padding: 1px 4px; background: var(--surface-hover); color: var(--text-primary); border: 1px solid var(--border);">{{ scenario.category }}</span>
+                                <h5 style="margin: 4px 0 2px 0; font-size: 12px; font-weight: 700; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ scenario.scenario_name }}</h5>
+                                <div style="font-size: 10px; color: var(--text-muted);">Duration: {{ scenario.duration }}s &bull; Diff: {{ scenario.difficulty }}</div>
+                            </div>
+                            <button class="btn btn-secondary" style="padding: 6px; flex-shrink: 0;" onclick="startScenario('{{ scenario.id }}')" title="Run Simulation">
+                                <i data-lucide="play" style="width: 12px; height: 12px; color: var(--primary);"></i>
+                            </button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div style="text-align: center; padding: 20px; color: var(--text-muted); font-size: 11px;">
+                    <i data-lucide="folder-open" style="width: 24px; height: 24px; opacity: 0.4; margin-bottom: 6px;"></i>
+                    <p style="margin:0;">No simulation scenarios loaded.</p>
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+
+<!-- Extra playback logic script -->
+<script>
+    let activeScenarioId = null;
+    let pollInterval = null;
+
+    function startScenario(id) {
+        fetch(`/api/scenarios/${id}/start/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken'),
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(res => res.json())
+        .then(res => {
+            if (res.status === 'success') {
+                activeScenarioId = id;
+                alert('Simulation scenario launched. Check trends for incoming live anomalies.');
+                updateUIState(res.data);
+                startPolling();
+            } else {
+                alert(res.message || 'Failed to start scenario.');
+            }
+        });
+    }
+
+    function controlPlayback(action) {
+        if (!activeScenarioId && action !== 'stop') return;
+        
+        let url = `/api/scenarios/${activeScenarioId}/${action}/`;
+        if (action === 'stop') {
+            url = `/api/scenarios/active/stop/`;
+            if (activeScenarioId) {
+                url = `/api/scenarios/${activeScenarioId}/stop/`;
+            }
+        }
+
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken'),
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(res => res.json())
+        .then(res => {
+            if (res.status === 'success') {
+                updateUIState(res.data);
+                if (action === 'stop') {
+                    activeScenarioId = null;
+                    stopPolling();
+                }
+            } else {
+                alert(res.message);
+            }
+        });
+    }
+
+    function fetchActiveStatus() {
+        fetch('/api/scenarios/active/')
+        .then(res => res.json())
+        .then(res => {
+            if (res.status === 'success' && res.data) {
+                updateUIState(res.data);
+                activeScenarioId = res.data.active_scenario_id;
+                if (res.data.status === 'Playing') {
+                    startPolling();
+                } else if (res.data.status === 'Stopped' || res.data.status === 'Completed') {
+                    stopPolling();
+                }
+            }
+        });
+    }
+
+    function updateUIState(state) {
+        const badge = document.getElementById('playback-status-badge');
+        const nameLabel = document.getElementById('active-scenario-name');
+        const timeLabel = document.getElementById('timeline-time-label');
+        const bar = document.getElementById('timeline-progress-bar');
+        
+        const btnPlay = document.getElementById('btn-play');
+        const btnPause = document.getElementById('btn-pause');
+        const btnStop = document.getElementById('btn-stop');
+
+        if (!badge) return;
+
+        badge.textContent = state.status;
+        badge.className = 'badge';
+        if (state.status === 'Playing') {
+            badge.classList.add('badge-success');
+            btnPlay.disabled = true;
+            btnPause.disabled = false;
+            btnStop.disabled = false;
+        } else if (state.status === 'Paused') {
+            badge.classList.add('badge-warning');
+            btnPlay.disabled = false;
+            btnPause.disabled = true;
+            btnStop.disabled = false;
+        } else {
+            badge.classList.add('badge-secondary');
+            btnPlay.disabled = !state.active_scenario_id;
+            btnPause.disabled = true;
+            btnStop.disabled = true;
+        }
+
+        nameLabel.textContent = state.scenario_name || 'None';
+        timeLabel.textContent = `${state.current_tick}s / ${state.duration}s`;
+        
+        let pct = state.duration > 0 ? (state.current_tick / state.duration) * 100 : 0;
+        bar.style.width = `${pct}%`;
+    }
+
+    function startPolling() {
+        if (!pollInterval) {
+            pollInterval = setInterval(fetchActiveStatus, 1000);
+        }
+    }
+
+    function stopPolling() {
+        if (pollInterval) {
+            clearInterval(pollInterval);
+            pollInterval = null;
+        }
+    }
+
+    function uploadScenario(e) {
+        e.preventDefault();
+        const form = document.getElementById('upload-scenario-form');
+        const formData = new FormData(form);
+
+        fetch('/api/scenarios/', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken')
+            }
+        })
+        .then(res => res.json())
+        .then(res => {
+            if (res.status === 'success') {
+                alert('Scenario uploaded and parsed successfully.');
+                setTimeout(() => window.location.reload(), 800);
+            } else {
+                alert(res.message || 'Upload failed.');
+            }
+        });
+    }
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        fetchActiveStatus();
+    });
+</script>
+
+<!-- Load the orchestrator js -->
+<script src="{% static 'js/risk-intelligence.js' %}?v=1.2"></script>
+{% endblock %}

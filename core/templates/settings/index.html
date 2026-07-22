@@ -1,0 +1,206 @@
+{% extends 'base.html' %}
+
+{% block title %}Settings | INDRA OS{% endblock %}
+{% block breadcrumb %}Settings{% endblock %}
+{% block page_title %}System Settings{% endblock %}
+{% block page_subtitle %}Manage INDRA OS operational parameters, AI modeling constants, RAG configurations, and sensor thresholds.{% endblock %}
+
+{% block content %}
+<div style="display: grid; grid-template-columns: 1fr 3fr; gap: 24px;">
+    <!-- Left Navigation Tabs -->
+    <div class="card" style="padding: 16px; display: flex; flex-direction: column; gap: 4px; height: fit-content;">
+        <button class="btn btn-primary" style="justify-content: flex-start; padding: 10px 16px; font-size: 13px;" onclick="showSettingsTab('ai')">
+            <i data-lucide="cpu" style="width: 16px; height: 16px;"></i>
+            <span>AI & LLM Settings</span>
+        </button>
+        <button class="btn btn-secondary" style="justify-content: flex-start; padding: 10px 16px; border:none; font-size: 13px;" onclick="showSettingsTab('rag')">
+            <i data-lucide="database" style="width: 16px; height: 16px;"></i>
+            <span>RAG Configurations</span>
+        </button>
+        <button class="btn btn-secondary" style="justify-content: flex-start; padding: 10px 16px; border:none; font-size: 13px;" onclick="showSettingsTab('thresholds')">
+            <i data-lucide="sliders" style="width: 16px; height: 16px;"></i>
+            <span>Sensors & Alarms</span>
+        </button>
+        <button class="btn btn-secondary" style="justify-content: flex-start; padding: 10px 16px; border:none; font-size: 13px;" onclick="showSettingsTab('system')">
+            <i data-lucide="settings" style="width: 16px; height: 16px;"></i>
+            <span>Core System</span>
+        </button>
+    </div>
+
+    <!-- Right Settings Pane -->
+    <div class="card" style="padding: 32px;">
+        <form id="settings-form" onsubmit="saveSettings(event)">
+            <!-- AI Settings Tab -->
+            <div id="settings-tab-ai" class="settings-tab-content">
+                <h2 style="font-size: 16px; font-weight: 700; margin: 0 0 8px 0; color: var(--text-primary);">AI Copilot & Embeddings</h2>
+                <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 24px;">Configure model variables and API routers for the RAG and Command Center engines.</p>
+                
+                <div style="display: flex; flex-direction: column; gap: 20px;">
+                    <div>
+                        <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text-primary);">Chat Engine Provider</label>
+                        <select class="form-select" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid var(--border); background: #ffffff;">
+                            <option selected>OpenRouter AI API</option>
+                            <option>Direct OpenAI</option>
+                            <option>Anthropic Claude Direct</option>
+                            <option>Gemini API Direct</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text-primary);">Primary Chat Model</label>
+                        <input type="text" class="form-input" value="openai/gpt-3.5-turbo" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid var(--border);" required>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                        <div>
+                            <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text-primary);">Temperature</label>
+                            <input type="number" class="form-input" value="0.3" min="0" max="1" step="0.1" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid var(--border);" required>
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text-primary);">Max Tokens</label>
+                            <input type="number" class="form-input" value="4096" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid var(--border);" required>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RAG Settings Tab -->
+            <div id="settings-tab-rag" class="settings-tab-content" style="display: none;">
+                <h2 style="font-size: 16px; font-weight: 700; margin: 0 0 8px 0; color: var(--text-primary);">Document RAG Configurations</h2>
+                <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 24px;">Optimize the document parsing, vector indexing, and RAG retrieval settings.</p>
+                
+                <div style="display: flex; flex-direction: column; gap: 20px;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                        <div>
+                            <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text-primary);">Chunk Size (characters)</label>
+                            <input type="number" class="form-input" value="1000" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid var(--border);" required>
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text-primary);">Chunk Overlap</label>
+                            <input type="number" class="form-input" value="200" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid var(--border);" required>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                        <div>
+                            <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text-primary);">Top K Context Hits</label>
+                            <input type="number" class="form-input" value="5" min="1" max="20" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid var(--border);" required>
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text-primary);">Similarity Threshold</label>
+                            <input type="number" class="form-input" value="0.72" min="0" max="1" step="0.01" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid var(--border);" required>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sensor & Alarm Settings Tab -->
+            <div id="settings-tab-thresholds" class="settings-tab-content" style="display: none;">
+                <h2 style="font-size: 16px; font-weight: 700; margin: 0 0 8px 0; color: var(--text-primary);">Sensors & Alarm Thresholds</h2>
+                <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 24px;">Configure safe operational limits for telemetry inputs and sensor streams.</p>
+                
+                <div style="display: flex; flex-direction: column; gap: 20px;">
+                    <div>
+                        <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text-primary);">Boiler Temperature Limit (°C)</label>
+                        <input type="number" class="form-input" value="100" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid var(--border);" required>
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text-primary);">Air Particulate/Smoke Limit (ppm)</label>
+                        <input type="number" class="form-input" value="150" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid var(--border);" required>
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text-primary);">Risk Score Warning Threshold (%)</label>
+                        <input type="number" class="form-input" value="70" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid var(--border);" required>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Core System Settings Tab -->
+            <div id="settings-tab-system" class="settings-tab-content" style="display: none;">
+                <h2 style="font-size: 16px; font-weight: 700; margin: 0 0 8px 0; color: var(--text-primary);">Core System Configuration</h2>
+                <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 24px;">Manage administrative modes, security profiles, and debug levels.</p>
+                
+                <div style="display: flex; flex-direction: column; gap: 20px;">
+                    <div>
+                        <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text-primary);">Log Verbosity Level</label>
+                        <select class="form-select" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid var(--border); background: #ffffff;">
+                            <option>DEBUG</option>
+                            <option selected>INFO</option>
+                            <option>WARNING</option>
+                            <option>ERROR</option>
+                        </select>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <input type="checkbox" id="check-debug" checked style="width: 18px; height: 18px; cursor: pointer;">
+                        <label for="check-debug" style="font-size: 13px; font-weight: 600; color: var(--text-primary); cursor: pointer;">Enable System Debug Mode (DEBUG=True)</label>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <input type="checkbox" id="check-rag-enable" checked style="width: 18px; height: 18px; cursor: pointer;">
+                        <label for="check-rag-enable" style="font-size: 13px; font-weight: 600; color: var(--text-primary); cursor: pointer;">Enable Document Retrieval Augmented Generation (RAG)</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Save Button -->
+            <div style="margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end;">
+                <button type="submit" class="btn btn-primary" style="padding: 12px 24px;">
+                    <i data-lucide="save" style="width: 18px; height: 18px;"></i>
+                    <span>Save Changes</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function showSettingsTab(tabName) {
+        // Toggle active button style
+        const buttons = document.querySelectorAll('.settings-tab-content');
+        buttons.forEach(tab => {
+            tab.style.display = 'none';
+        });
+        
+        // Show selected tab content
+        const activeTab = document.getElementById('settings-tab-' + tabName);
+        if (activeTab) {
+            activeTab.style.display = 'block';
+        }
+
+        // Update button states
+        const tabButtons = document.querySelectorAll('button[onclick^="showSettingsTab"]');
+        tabButtons.forEach(btn => {
+            if (btn.getAttribute('onclick').includes(tabName)) {
+                btn.className = "btn btn-primary";
+                btn.style.border = "1px solid var(--primary)";
+            } else {
+                btn.className = "btn btn-secondary";
+                btn.style.border = "none";
+            }
+        });
+    }
+
+    function saveSettings(event) {
+        event.preventDefault();
+        
+        // Create save notification toast
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.style.position = 'fixed';
+        toast.style.bottom = '24px';
+        toast.style.right = '24px';
+        toast.style.background = '#ffffff';
+        toast.style.border = '1px solid var(--border)';
+        toast.style.boxShadow = 'var(--shadow-md)';
+        toast.style.padding = '16px 20px';
+        toast.style.borderRadius = '8px';
+        toast.style.display = 'flex';
+        toast.style.alignItems = 'center';
+        toast.style.gap = '12px';
+        toast.style.zIndex = '9999';
+        toast.innerHTML = `<i data-lucide="check-circle" style="color: var(--success);"></i><div><strong style="display:block;font-size:14px;">Settings Saved</strong><span style="font-size:12px;color:var(--text-secondary);">Changes applied successfully to local venv engine.</span></div>`;
+        document.body.appendChild(toast);
+        lucide.createIcons();
+
+        setTimeout(() => {
+            toast.remove();
+        }, 3000);
+    }
+</script>
+{% endblock %}

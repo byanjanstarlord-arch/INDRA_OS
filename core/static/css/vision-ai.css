@@ -1,0 +1,200 @@
+/*
+ * INDRA OS - Vision AI Stylesheet
+ */
+
+/* Navigation Tabs Row */
+.vision-tabs-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+}
+
+.vision-tab-btn {
+    border: 1px solid transparent;
+    background: none;
+    border-radius: 6px;
+    padding: 8px 16px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: var(--transition-fast);
+}
+
+.vision-tab-btn:hover {
+    background: var(--surface-hover);
+    color: var(--text-primary);
+}
+
+.vision-tab-btn.active {
+    background: rgba(37, 99, 235, 0.08);
+    border-color: rgba(37, 99, 235, 0.15);
+    color: var(--primary);
+}
+
+/* CCTV Grid Layout Modes */
+.cctv-layout-container {
+    display: grid;
+    gap: 16px;
+    height: 480px;
+    transition: all 0.3s ease;
+}
+
+/* 1 Large + 4 Small Layout (Default) */
+.cctv-layout-split {
+    grid-template-columns: 2fr 1fr;
+}
+
+.cctv-small-stack {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 12px;
+}
+
+/* 2x2 Grid Layout */
+.cctv-layout-2x2 {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+}
+
+/* Single Full Layout */
+.cctv-layout-single {
+    grid-template-columns: 1fr;
+}
+
+/* Camera Stream Frame */
+.camera-feed-frame {
+    position: relative;
+    background: #020617;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.2s, transform 0.2s;
+}
+
+.camera-feed-frame:hover {
+    border-color: var(--primary);
+}
+
+.camera-feed-frame.selected-main {
+    border: 2px solid var(--primary);
+    box-shadow: 0 0 12px rgba(37, 99, 235, 0.25);
+}
+
+.camera-feed-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.85;
+}
+
+/* Live indicators & bounding boxes */
+.bbox-label {
+    position: absolute;
+    border: 2.5px solid var(--primary);
+    border-radius: 4px;
+    pointer-events: none;
+    box-sizing: border-box;
+    transition: all 0.2s;
+}
+
+.bbox-header {
+    position: absolute;
+    top: -20px;
+    left: -2px;
+    font-family: monospace;
+    font-size: 9px;
+    font-weight: 800;
+    color: #ffffff;
+    padding: 2px 5px;
+    border-radius: 3px;
+    white-space: nowrap;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.25);
+}
+
+/* Bounding box colors */
+.bbox-label.fire { border-color: var(--danger); background: rgba(239, 68, 68, 0.08); }
+.bbox-label.fire .bbox-header { background: var(--danger); }
+
+.bbox-label.smoke { border-color: #fbbf24; background: rgba(251, 191, 36, 0.08); }
+.bbox-label.smoke .bbox-header { background: #fbbf24; color: #020617; }
+
+.bbox-label.helmet { border-color: var(--success); background: rgba(34, 197, 94, 0.08); }
+.bbox-label.helmet .bbox-header { background: var(--success); }
+
+.bbox-label.gas { border-color: #f97316; background: rgba(249, 115, 22, 0.08); }
+.bbox-label.gas .bbox-header { background: #f97316; }
+
+.bbox-label.nomask { border-color: #3b82f6; background: rgba(59, 130, 246, 0.08); }
+.bbox-label.nomask .bbox-header { background: #3b82f6; }
+
+/* Camera overlays control bar */
+.feed-overlay-controls {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.85);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 30px;
+    padding: 4px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 10;
+    pointer-events: auto;
+}
+
+.feed-control-icon {
+    color: rgba(255,255,255,0.8);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition-fast);
+}
+
+.feed-control-icon:hover {
+    color: var(--primary);
+    transform: scale(1.1);
+}
+
+/* Detection Summary doughnut inner text */
+.doughnut-inner-val {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    pointer-events: none;
+}
+
+/* Config sliders */
+.config-slider-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+}
+
+.config-slider-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-secondary);
+}
+
+.config-slider-input {
+    width: 100%;
+    cursor: pointer;
+}

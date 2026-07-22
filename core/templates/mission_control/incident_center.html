@@ -1,0 +1,710 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Incident Center | INDRA OS{% endblock %}
+{% block breadcrumb %}Incident Center{% endblock %}
+
+{% block content %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="stylesheet" href="{% static 'css/incident-center.css' %}?v=1.3">
+
+<!-- Page Header -->
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; margin-top: -12px;">
+    <div>
+        <h1 style="font-size: 20px; font-weight: 800; color: var(--text-primary); margin: 0;">Incident Center</h1>
+        <p style="font-size: 12px; color: var(--text-secondary); margin: 2px 0 0 0;">Centralized incident management, response & resolution</p>
+    </div>
+</div>
+
+<!-- Navigation Tabs -->
+<div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+    <div style="display: flex; gap: 4px;">
+        <button class="inc-tab-btn active" onclick="setIncidentTab('overview', this)">
+            <i data-lucide="layout-dashboard" style="width:13px; height:13px;"></i> Overview
+        </button>
+        <button class="inc-tab-btn" onclick="setIncidentTab('all-incidents', this)">
+            <i data-lucide="list" style="width:13px; height:13px;"></i> All Incidents
+        </button>
+        <button class="inc-tab-btn" onclick="setIncidentTab('reported', this)">
+            <i data-lucide="alert-circle" style="width:13px; height:13px;"></i> Reported Incidents
+        </button>
+        <button class="inc-tab-btn" onclick="setIncidentTab('investigation', this)">
+            <i data-lucide="search" style="width:13px; height:13px;"></i> Investigation
+        </button>
+        <button class="inc-tab-btn" onclick="setIncidentTab('actions', this)">
+            <i data-lucide="clipboard-list" style="width:13px; height:13px;"></i> Actions
+        </button>
+        <button class="inc-tab-btn" onclick="setIncidentTab('lessons', this)">
+            <i data-lucide="book-open" style="width:13px; height:13px;"></i> Lessons Learned
+        </button>
+        <button class="inc-tab-btn" onclick="setIncidentTab('reports', this)">
+            <i data-lucide="bar-chart-2" style="width:13px; height:13px;"></i> Reports
+        </button>
+    </div>
+    <div style="display: flex; gap: 8px; align-items: center;">
+        <span style="font-size: 10px; font-weight: 700; border: 1px solid var(--border); border-radius: 6px; padding: 5px 10px; color: var(--text-secondary); cursor: pointer;">May 17 – May 24, 2025</span>
+        <button class="btn btn-secondary" style="padding: 5px 10px; font-size: 10px;" onclick="alert('Opening filter options...')">
+            <i data-lucide="sliders-horizontal" style="width:12px; height:12px;"></i> Filters
+        </button>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- OVERVIEW TAB PANEL -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div class="inc-view-panel" id="inc-view-overview" style="display: block;">
+
+    <!-- KPI Scorecards Row -->
+    <div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; margin-bottom: 22px;">
+        <!-- Total Incidents -->
+        <div class="card" style="padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                <span style="font-size: 9px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Total Incidents</span>
+                <div style="font-size: 22px; font-weight: 800; color: var(--text-primary); margin-top: 2px;">87</div>
+                <div style="font-size: 9px; color: var(--success); font-weight: 700; margin-top: 1px;">+15% vs last 7 days</div>
+            </div>
+            <div style="width: 28px; height: 28px; border-radius: 6px; background: rgba(239,68,68,0.08); color: var(--danger); display: flex; align-items: center; justify-content: center;">
+                <i data-lucide="alert-triangle" style="width: 14px; height: 14px;"></i>
+            </div>
+        </div>
+        <!-- Open -->
+        <div class="card" style="padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                <span style="font-size: 9px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Open Incidents</span>
+                <div style="font-size: 22px; font-weight: 800; color: var(--warning); margin-top: 2px;">23</div>
+                <div style="font-size: 9px; color: var(--warning); font-weight: 700; margin-top: 1px;">+9% vs last 7 days</div>
+            </div>
+            <div style="width: 28px; height: 28px; border-radius: 6px; background: rgba(245,158,11,0.08); color: var(--warning); display: flex; align-items: center; justify-content: center;">
+                <i data-lucide="folder-open" style="width: 14px; height: 14px;"></i>
+            </div>
+        </div>
+        <!-- In Progress -->
+        <div class="card" style="padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                <span style="font-size: 9px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">In Progress</span>
+                <div style="font-size: 22px; font-weight: 800; color: var(--primary); margin-top: 2px;">18</div>
+                <div style="font-size: 9px; color: var(--primary); font-weight: 700; margin-top: 1px;">+5% vs last 7 days</div>
+            </div>
+            <div style="width: 28px; height: 28px; border-radius: 6px; background: rgba(59,130,246,0.08); color: var(--primary); display: flex; align-items: center; justify-content: center;">
+                <i data-lucide="loader" style="width: 14px; height: 14px;"></i>
+            </div>
+        </div>
+        <!-- Resolved -->
+        <div class="card" style="padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                <span style="font-size: 9px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Resolved</span>
+                <div style="font-size: 22px; font-weight: 800; color: var(--success); margin-top: 2px;">46</div>
+                <div style="font-size: 9px; color: var(--success); font-weight: 700; margin-top: 1px;">+22% vs last 7 days</div>
+            </div>
+            <div style="width: 28px; height: 28px; border-radius: 6px; background: rgba(34,197,94,0.08); color: var(--success); display: flex; align-items: center; justify-content: center;">
+                <i data-lucide="check-circle" style="width: 14px; height: 14px;"></i>
+            </div>
+        </div>
+        <!-- Critical -->
+        <div class="card" style="padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                <span style="font-size: 9px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Critical Incidents</span>
+                <div style="font-size: 22px; font-weight: 800; color: var(--danger); margin-top: 2px;">07</div>
+                <div style="font-size: 9px; color: var(--danger); font-weight: 700; margin-top: 1px;">+2% vs last 7 days</div>
+            </div>
+            <div style="width: 28px; height: 28px; border-radius: 6px; background: rgba(239,68,68,0.08); color: var(--danger); display: flex; align-items: center; justify-content: center;">
+                <i data-lucide="shield-alert" style="width: 14px; height: 14px;"></i>
+            </div>
+        </div>
+        <!-- Avg Response -->
+        <div class="card" style="padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                <span style="font-size: 9px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Avg. Response Time</span>
+                <div style="font-size: 22px; font-weight: 800; color: var(--text-primary); margin-top: 2px;">18m 32s</div>
+                <div style="font-size: 9px; color: var(--success); font-weight: 700; margin-top: 1px;">-12% vs last 7 days</div>
+            </div>
+            <div style="width: 28px; height: 28px; border-radius: 6px; background: rgba(59,130,246,0.08); color: var(--primary); display: flex; align-items: center; justify-content: center;">
+                <i data-lucide="clock" style="width: 14px; height: 14px;"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Row 2: Heatmap + Severity + Recent Critical -->
+    <div style="display: grid; grid-template-columns: 1.5fr 0.8fr 0.8fr; gap: 18px; margin-bottom: 22px;">
+
+        <!-- Heatmap Card -->
+        <div class="card" style="padding: 0; overflow: hidden; display: flex; flex-direction: column;">
+            <div style="padding: 12px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="margin: 0; font-size: 13px; font-weight: 800; color: var(--text-primary);">Incident Heatmap (Live)</h3>
+                <select style="font-size: 9px; padding: 3px 8px; border: 1px solid var(--border); border-radius: 4px; font-weight: 700; color: var(--text-secondary);">
+                    <option>All Zones</option>
+                    <option>Zone A</option>
+                    <option>Zone B</option>
+                    <option>Zone C</option>
+                </select>
+            </div>
+
+            <div style="position: relative; width: 100%; height: 300px; background: #0b1329;">
+                <img src="{% static 'images/factory_blueprint.png' %}" alt="Factory Blueprint" style="width: 100%; height: 100%; object-fit: cover; opacity: 0.6;">
+
+                <!-- Critical Pin 1 -->
+                <div class="heatmap-pin" style="top: 28%; left: 32%;" onclick="showPinDetail('Fire in Turbine Area', 'Turbine Area - Zone B', 'Critical')">
+                    <span class="heatmap-pin-dot" style="width: 22px; height: 22px; background: var(--danger); box-shadow: 0 0 10px var(--danger); animation: pulse-critical 1.5s infinite;">
+                        <i data-lucide="alert-triangle" style="width:10px; height:10px;"></i>
+                    </span>
+                    <span class="heatmap-pin-label">Turbine Fire (Critical)</span>
+                </div>
+
+                <!-- Critical Pin 2 -->
+                <div class="heatmap-pin" style="top: 55%; left: 62%;" onclick="showPinDetail('Gas Leak Detected', 'Pipeline 12B - Zone C', 'Critical')">
+                    <span class="heatmap-pin-dot" style="width: 22px; height: 22px; background: var(--danger); box-shadow: 0 0 10px var(--danger); animation: pulse-critical 1.8s infinite;">
+                        <i data-lucide="alert-triangle" style="width:10px; height:10px;"></i>
+                    </span>
+                    <span class="heatmap-pin-label">Gas Leak (Critical)</span>
+                </div>
+
+                <!-- High Pin -->
+                <div class="heatmap-pin" style="top: 40%; left: 75%;" onclick="showPinDetail('High Temperature Alarm', 'Boiler House - Zone C', 'High')">
+                    <span class="heatmap-pin-dot" style="width: 20px; height: 20px; background: #ea580c; box-shadow: 0 0 8px #ea580c; animation: pulse-warning 2s infinite;">
+                        <i data-lucide="alert-triangle" style="width:9px; height:9px;"></i>
+                    </span>
+                    <span class="heatmap-pin-label">Temp Alarm (High)</span>
+                </div>
+
+                <!-- Medium Pin -->
+                <div class="heatmap-pin" style="top: 72%; left: 25%;" onclick="showPinDetail('Oil Spill Detected', 'Storage Tank - Zone D', 'Medium')">
+                    <span class="heatmap-pin-dot" style="width: 18px; height: 18px; background: #eab308; box-shadow: 0 0 6px #eab308; animation: pulse-medium 2.5s infinite;">
+                        <i data-lucide="alert-triangle" style="width:8px; height:8px;"></i>
+                    </span>
+                    <span class="heatmap-pin-label">Oil Spill (Medium)</span>
+                </div>
+
+                <!-- Low Pin -->
+                <div class="heatmap-pin" style="top: 20%; left: 55%;" onclick="showPinDetail('Minor Vibration Alert', 'Compressor - Zone E', 'Low')">
+                    <span class="heatmap-pin-dot" style="width: 16px; height: 16px; background: #16a34a; box-shadow: 0 0 4px #16a34a;">
+                        <i data-lucide="info" style="width:7px; height:7px;"></i>
+                    </span>
+                    <span class="heatmap-pin-label">Vibration (Low)</span>
+                </div>
+
+                <!-- Info Pin -->
+                <div class="heatmap-pin" style="top: 82%; left: 70%;" onclick="showPinDetail('Sensor Offline', 'Cooling Tower - Zone F', 'Info')">
+                    <span class="heatmap-pin-dot" style="width: 14px; height: 14px; background: #3b82f6; box-shadow: 0 0 4px #3b82f6;">
+                        <i data-lucide="info" style="width:6px; height:6px;"></i>
+                    </span>
+                    <span class="heatmap-pin-label">Sensor (Info)</span>
+                </div>
+            </div>
+
+            <!-- Heatmap Legend -->
+            <div class="heatmap-legend">
+                <span><span class="heatmap-legend-dot" style="background:#dc2626;"></span> Critical</span>
+                <span><span class="heatmap-legend-dot" style="background:#ea580c;"></span> High</span>
+                <span><span class="heatmap-legend-dot" style="background:#eab308;"></span> Medium</span>
+                <span><span class="heatmap-legend-dot" style="background:#16a34a;"></span> Low</span>
+                <span><span class="heatmap-legend-dot" style="background:#3b82f6;"></span> Info</span>
+            </div>
+        </div>
+
+        <!-- Severity Doughnut Chart -->
+        <div class="card" style="padding: 16px 20px; display: flex; flex-direction: column;">
+            <h3 style="margin: 0 0 12px 0; font-size: 13px; font-weight: 800; color: var(--text-primary); border-bottom: 1px solid var(--border); padding-bottom: 8px;">Incidents by Severity</h3>
+            <div style="position: relative; flex-grow: 1; min-height: 140px;">
+                <canvas id="severity-doughnut"></canvas>
+                <div class="inc-doughnut-inner">
+                    <div style="font-size: 18px; font-weight: 800; color: var(--text-primary);">87</div>
+                    <div style="font-size: 8px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Total</div>
+                </div>
+            </div>
+
+            <!-- Legend -->
+            <div style="display: flex; flex-direction: column; gap: 4px; margin-top: 10px; font-size: 9px; font-weight: 700; color: var(--text-secondary);">
+                <div style="display:flex; justify-content:space-between;"><span style="display:flex; align-items:center; gap:4px;"><span class="heatmap-legend-dot" style="background:#dc2626;"></span> Critical</span><span>7 (8%)</span></div>
+                <div style="display:flex; justify-content:space-between;"><span style="display:flex; align-items:center; gap:4px;"><span class="heatmap-legend-dot" style="background:#ea580c;"></span> High</span><span>26 (30%)</span></div>
+                <div style="display:flex; justify-content:space-between;"><span style="display:flex; align-items:center; gap:4px;"><span class="heatmap-legend-dot" style="background:#eab308;"></span> Medium</span><span>34 (39%)</span></div>
+                <div style="display:flex; justify-content:space-between;"><span style="display:flex; align-items:center; gap:4px;"><span class="heatmap-legend-dot" style="background:#16a34a;"></span> Low</span><span>14 (16%)</span></div>
+                <div style="display:flex; justify-content:space-between;"><span style="display:flex; align-items:center; gap:4px;"><span class="heatmap-legend-dot" style="background:#3b82f6;"></span> Info</span><span>6 (7%)</span></div>
+            </div>
+
+            <a href="#" style="font-size: 10px; font-weight: 700; color: var(--primary); text-decoration: none; margin-top: 10px;" onclick="event.preventDefault(); setIncidentTab('reports')">View Full Report &rarr;</a>
+        </div>
+
+        <!-- Recent Critical Incidents List -->
+        <div class="card" style="padding: 16px 20px; display: flex; flex-direction: column;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 10px;">
+                <h3 style="margin: 0; font-size: 13px; font-weight: 800; color: var(--text-primary);">Recent Critical Incidents</h3>
+                <a href="#" style="font-size: 9px; font-weight: 700; color: var(--primary); text-decoration: none;" onclick="event.preventDefault(); setIncidentTab('all-incidents')">View All</a>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 10px; flex-grow: 1; overflow-y: auto;">
+                <div style="display: flex; gap: 8px; align-items: flex-start; cursor: pointer;" onclick="openIncidentModal(0)">
+                    <i data-lucide="alert-triangle" style="width:14px; height:14px; color: var(--danger); flex-shrink:0; margin-top:2px;"></i>
+                    <div style="flex-grow: 1;">
+                        <div style="font-size: 10px; font-weight: 800; color: var(--text-primary);">Fire in Turbine Area</div>
+                        <div style="font-size: 8px; color: var(--text-muted);">Turbine Area - Zone B</div>
+                    </div>
+                    <div style="text-align: right; flex-shrink: 0;">
+                        <div style="font-size: 8px; color: var(--text-muted);">10:24 AM</div>
+                        <span style="font-size: 7px; font-weight: 800; color: var(--danger); background: rgba(239,68,68,0.08); border-radius: 4px; padding: 1px 4px;">Critical</span>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 8px; align-items: flex-start; cursor: pointer;" onclick="openIncidentModal(1)">
+                    <i data-lucide="alert-triangle" style="width:14px; height:14px; color: var(--danger); flex-shrink:0; margin-top:2px;"></i>
+                    <div style="flex-grow: 1;">
+                        <div style="font-size: 10px; font-weight: 800; color: var(--text-primary);">Gas Leak Detected</div>
+                        <div style="font-size: 8px; color: var(--text-muted);">Pipeline Line 12B - Zone C</div>
+                    </div>
+                    <div style="text-align: right; flex-shrink: 0;">
+                        <div style="font-size: 8px; color: var(--text-muted);">09:58 AM</div>
+                        <span style="font-size: 7px; font-weight: 800; color: var(--danger); background: rgba(239,68,68,0.08); border-radius: 4px; padding: 1px 4px;">Critical</span>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 8px; align-items: flex-start; cursor: pointer;" onclick="openIncidentModal(2)">
+                    <i data-lucide="alert-triangle" style="width:14px; height:14px; color: var(--danger); flex-shrink:0; margin-top:2px;"></i>
+                    <div style="flex-grow: 1;">
+                        <div style="font-size: 10px; font-weight: 800; color: var(--text-primary);">High Temperature Alarm</div>
+                        <div style="font-size: 8px; color: var(--text-muted);">Boiler House - Zone C</div>
+                    </div>
+                    <div style="text-align: right; flex-shrink: 0;">
+                        <div style="font-size: 8px; color: var(--text-muted);">09:32 AM</div>
+                        <span style="font-size: 7px; font-weight: 800; color: var(--danger); background: rgba(239,68,68,0.08); border-radius: 4px; padding: 1px 4px;">Critical</span>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 8px; align-items: flex-start; cursor: pointer;" onclick="openIncidentModal(3)">
+                    <i data-lucide="alert-triangle" style="width:14px; height:14px; color: var(--danger); flex-shrink:0; margin-top:2px;"></i>
+                    <div style="flex-grow: 1;">
+                        <div style="font-size: 10px; font-weight: 800; color: var(--text-primary);">Electrical Short Circuit</div>
+                        <div style="font-size: 8px; color: var(--text-muted);">Substation - Zone A</div>
+                    </div>
+                    <div style="text-align: right; flex-shrink: 0;">
+                        <div style="font-size: 8px; color: var(--text-muted);">09:10 AM</div>
+                        <span style="font-size: 7px; font-weight: 800; color: var(--danger); background: rgba(239,68,68,0.08); border-radius: 4px; padding: 1px 4px;">Critical</span>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 8px; align-items: flex-start; cursor: pointer;" onclick="openIncidentModal(4)">
+                    <i data-lucide="alert-triangle" style="width:14px; height:14px; color: var(--danger); flex-shrink:0; margin-top:2px;"></i>
+                    <div style="flex-grow: 1;">
+                        <div style="font-size: 10px; font-weight: 800; color: var(--text-primary);">Structure Vibration High</div>
+                        <div style="font-size: 8px; color: var(--text-muted);">Compressor Unit 2 - Zone D</div>
+                    </div>
+                    <div style="text-align: right; flex-shrink: 0;">
+                        <div style="font-size: 8px; color: var(--text-muted);">08:45 AM</div>
+                        <span style="font-size: 7px; font-weight: 800; color: var(--danger); background: rgba(239,68,68,0.08); border-radius: 4px; padding: 1px 4px;">Critical</span>
+                    </div>
+                </div>
+            </div>
+
+            <a href="#" style="font-size: 10px; font-weight: 700; color: var(--primary); text-decoration: none; margin-top: 10px;" onclick="event.preventDefault(); setIncidentTab('all-incidents')">View All Critical Incidents &rarr;</a>
+        </div>
+    </div>
+
+    <!-- Row 3: Incident Register + Incidents by Type + Response Time -->
+    <div style="display: grid; grid-template-columns: 1.5fr 0.8fr 0.8fr; gap: 18px; margin-bottom: 22px;">
+
+        <!-- Incident Register Table -->
+        <div class="card" style="padding: 16px 20px; display: flex; flex-direction: column;">
+            <h3 style="margin: 0 0 10px 0; font-size: 13px; font-weight: 800; color: var(--text-primary); border-bottom: 1px solid var(--border); padding-bottom: 8px;">Incident Register</h3>
+            <div style="overflow-x: auto; flex-grow: 1;">
+                <table class="inc-register-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Incident Title</th>
+                            <th>Location</th>
+                            <th>Severity</th>
+                            <th>Status</th>
+                            <th>Reported At</th>
+                            <th>Assignee</th>
+                            <th>SLA</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr onclick="openIncidentModal(0)" style="cursor: pointer;">
+                            <td style="font-family: monospace; color: var(--text-primary);">INC-250517-001</td>
+                            <td style="font-weight: 800; color: var(--text-primary);">Fire in Turbine Area</td>
+                            <td>Turbine Area - Zone B</td>
+                            <td><span style="color:#dc2626; font-weight:800;">Critical</span></td>
+                            <td><span style="color:#f59e0b; font-weight:800;">Open</span></td>
+                            <td>May 24, 10:24 AM</td>
+                            <td>Ramesh Yadav</td>
+                            <td style="color: var(--danger); font-weight: 800;">15m</td>
+                        </tr>
+                        <tr onclick="openIncidentModal(1)" style="cursor: pointer;">
+                            <td style="font-family: monospace; color: var(--text-primary);">INC-250517-002</td>
+                            <td style="font-weight: 800; color: var(--text-primary);">Gas Leak Detected</td>
+                            <td>Pipeline Line 12B - Zone C</td>
+                            <td><span style="color:#dc2626; font-weight:800;">Critical</span></td>
+                            <td><span style="color:#3b82f6; font-weight:800;">In Progress</span></td>
+                            <td>May 24, 09:58 AM</td>
+                            <td>Suresh Patel</td>
+                            <td style="color: var(--warning); font-weight: 800;">22m</td>
+                        </tr>
+                        <tr onclick="openIncidentModal(2)" style="cursor: pointer;">
+                            <td style="font-family: monospace; color: var(--text-primary);">INC-250517-003</td>
+                            <td style="font-weight: 800; color: var(--text-primary);">High Temperature Alarm</td>
+                            <td>Boiler House - Zone C</td>
+                            <td><span style="color:#ea580c; font-weight:800;">High</span></td>
+                            <td><span style="color:#3b82f6; font-weight:800;">In Progress</span></td>
+                            <td>May 24, 08:32 AM</td>
+                            <td>Imran Khan</td>
+                            <td style="color: var(--warning); font-weight: 800;">35m</td>
+                        </tr>
+                        <tr onclick="openIncidentModal(3)" style="cursor: pointer;">
+                            <td style="font-family: monospace; color: var(--text-primary);">INC-250517-004</td>
+                            <td style="font-weight: 800; color: var(--text-primary);">Electrical Short Circuit</td>
+                            <td>Substation - Zone A</td>
+                            <td><span style="color:#ea580c; font-weight:800;">High</span></td>
+                            <td><span style="color:#f59e0b; font-weight:800;">Open</span></td>
+                            <td>May 24, 09:10 AM</td>
+                            <td>Vikram Singh</td>
+                            <td style="color: var(--danger); font-weight: 800;">20m</td>
+                        </tr>
+                        <tr onclick="openIncidentModal(4)" style="cursor: pointer;">
+                            <td style="font-family: monospace; color: var(--text-primary);">INC-250517-005</td>
+                            <td style="font-weight: 800; color: var(--text-primary);">Oil Spill Detected</td>
+                            <td>Storage Tank - Zone D</td>
+                            <td><span style="color:#eab308; font-weight:800;">Medium</span></td>
+                            <td><span style="color:#8b5cf6; font-weight:800;">Investigating</span></td>
+                            <td>May 24, 08:55 AM</td>
+                            <td>Neha Verma</td>
+                            <td style="color: var(--text-secondary); font-weight: 800;">1h 05m</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <a href="#" style="font-size: 10px; font-weight: 700; color: var(--primary); text-decoration: none; margin-top: 10px;" onclick="event.preventDefault(); setIncidentTab('all-incidents')">View All Incidents &rarr;</a>
+        </div>
+
+        <!-- Incidents by Type -->
+        <div class="card" style="padding: 16px 20px; display: flex; flex-direction: column;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 12px;">
+                <h3 style="margin: 0; font-size: 13px; font-weight: 800; color: var(--text-primary);">Incidents by Type</h3>
+                <span style="font-size: 9px; font-weight: 700; color: var(--text-muted);">This Week</span>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 8px; flex-grow: 1;">
+                <!-- Fire -->
+                <div class="type-bar-row">
+                    <i data-lucide="flame" class="type-bar-icon" style="color:#dc2626;"></i>
+                    <span class="type-bar-label">Fire</span>
+                    <div class="type-bar-track"><div class="type-bar-fill" style="width: 53%; background: #dc2626;"></div></div>
+                    <span class="type-bar-count">16 (18%)</span>
+                </div>
+                <!-- Gas Leak -->
+                <div class="type-bar-row">
+                    <i data-lucide="wind" class="type-bar-icon" style="color:#ea580c;"></i>
+                    <span class="type-bar-label">Gas Leak</span>
+                    <div class="type-bar-track"><div class="type-bar-fill" style="width: 47%; background: #ea580c;"></div></div>
+                    <span class="type-bar-count">14 (16%)</span>
+                </div>
+                <!-- Equipment -->
+                <div class="type-bar-row">
+                    <i data-lucide="settings" class="type-bar-icon" style="color:#f59e0b;"></i>
+                    <span class="type-bar-label">Equipment</span>
+                    <div class="type-bar-track"><div class="type-bar-fill" style="width: 67%; background: #f59e0b;"></div></div>
+                    <span class="type-bar-count">20 (23%)</span>
+                </div>
+                <!-- Electrical -->
+                <div class="type-bar-row">
+                    <i data-lucide="zap" class="type-bar-icon" style="color:#16a34a;"></i>
+                    <span class="type-bar-label">Electrical</span>
+                    <div class="type-bar-track"><div class="type-bar-fill" style="width: 40%; background: #16a34a;"></div></div>
+                    <span class="type-bar-count">12 (14%)</span>
+                </div>
+                <!-- Spill -->
+                <div class="type-bar-row">
+                    <i data-lucide="droplets" class="type-bar-icon" style="color:#3b82f6;"></i>
+                    <span class="type-bar-label">Spill / Leak</span>
+                    <div class="type-bar-track"><div class="type-bar-fill" style="width: 37%; background: #3b82f6;"></div></div>
+                    <span class="type-bar-count">11 (13%)</span>
+                </div>
+                <!-- Others -->
+                <div class="type-bar-row">
+                    <i data-lucide="more-horizontal" class="type-bar-icon" style="color:#64748b;"></i>
+                    <span class="type-bar-label">Others</span>
+                    <div class="type-bar-track"><div class="type-bar-fill" style="width: 47%; background: #64748b;"></div></div>
+                    <span class="type-bar-count">14 (16%)</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Response Time Chart -->
+        <div class="card" style="padding: 16px 20px; display: flex; flex-direction: column;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 6px;">
+                <h3 style="margin: 0; font-size: 13px; font-weight: 800; color: var(--text-primary);">Response Time</h3>
+                <span style="font-size: 9px; font-weight: 700; color: var(--text-muted);">This Week</span>
+            </div>
+            <div style="display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px;">
+                <span style="font-size: 18px; font-weight: 800; color: var(--text-primary);">18m 32s</span>
+                <span style="font-size: 10px; font-weight: 700; color: var(--success);">↓ -12% vs last week</span>
+            </div>
+            <div style="flex-grow: 1; min-height: 120px;">
+                <canvas id="response-line-chart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Row 4: Status Overview + SLA Compliance + AI Insights + Quick Actions -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 18px;">
+
+        <!-- Incident Status Overview -->
+        <div class="card" style="padding: 16px 20px; display: flex; flex-direction: column;">
+            <h3 style="margin: 0 0 12px 0; font-size: 13px; font-weight: 800; color: var(--text-primary); border-bottom: 1px solid var(--border); padding-bottom: 8px;">Incident Status Overview</h3>
+            
+            <div class="status-bar-wrapper">
+                <div class="status-bar-segment" style="width: 26%; background: #f59e0b;"></div>
+                <div class="status-bar-segment" style="width: 21%; background: #3b82f6;"></div>
+                <div class="status-bar-segment" style="width: 14%; background: #8b5cf6;"></div>
+                <div class="status-bar-segment" style="width: 32%; background: #22c55e;"></div>
+                <div class="status-bar-segment" style="width: 7%; background: #64748b;"></div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; text-align: center; font-size: 8px; font-weight: 700; color: var(--text-secondary);">
+                <div>
+                    <div style="font-size: 14px; font-weight: 800; color: var(--warning);">23</div>
+                    Open<br>(26%)
+                </div>
+                <div>
+                    <div style="font-size: 14px; font-weight: 800; color: var(--primary);">18</div>
+                    In Progress<br>(21%)
+                </div>
+                <div>
+                    <div style="font-size: 14px; font-weight: 800; color: #8b5cf6;">12</div>
+                    Investigating<br>(14%)
+                </div>
+                <div>
+                    <div style="font-size: 14px; font-weight: 800; color: var(--success);">28</div>
+                    Resolved<br>(32%)
+                </div>
+                <div>
+                    <div style="font-size: 14px; font-weight: 800; color: #64748b;">6</div>
+                    Closed<br>(7%)
+                </div>
+            </div>
+        </div>
+
+        <!-- SLA Compliance -->
+        <div class="card" style="padding: 16px 20px; display: flex; flex-direction: column;">
+            <h3 style="margin: 0 0 12px 0; font-size: 13px; font-weight: 800; color: var(--text-primary); border-bottom: 1px solid var(--border); padding-bottom: 8px;">SLA Compliance</h3>
+            <div style="display: flex; align-items: center; gap: 16px; flex-grow: 1;">
+                <div style="width: 80px; height: 80px; position: relative; flex-shrink: 0;">
+                    <canvas id="sla-doughnut"></canvas>
+                    <div class="inc-doughnut-inner">
+                        <div style="font-size: 15px; font-weight: 800; color: var(--success);">82%</div>
+                        <div style="font-size: 6px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">SLA Met</div>
+                    </div>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 6px; font-size: 9px; font-weight: 700; color: var(--text-secondary);">
+                    <div style="display:flex; align-items:center; gap:4px;"><span class="heatmap-legend-dot" style="background:#16a34a;"></span> On Time <span style="margin-left:auto;">71 (82%)</span></div>
+                    <div style="display:flex; align-items:center; gap:4px;"><span class="heatmap-legend-dot" style="background:#f59e0b;"></span> At Risk <span style="margin-left:auto;">10 (11%)</span></div>
+                    <div style="display:flex; align-items:center; gap:4px;"><span class="heatmap-legend-dot" style="background:#dc2626;"></span> Breached <span style="margin-left:auto;">6 (7%)</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Incident Insights -->
+        <div class="card" style="padding: 16px 20px; display: flex; flex-direction: column; background: linear-gradient(135deg, rgba(139,92,246,0.03) 0%, rgba(99,102,241,0.03) 100%); border: 1px solid rgba(139,92,246,0.12);">
+            <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 8px;">
+                <i data-lucide="sparkles" style="width:14px; height:14px; color:#8b5cf6;"></i>
+                <h3 style="margin: 0; font-size: 13px; font-weight: 800; color: var(--text-primary);">AI Incident Insights</h3>
+            </div>
+            <div style="font-size: 10px; color: var(--text-secondary); line-height: 1.5; font-weight: 600; flex-grow: 1;">
+                <p style="margin: 0 0 8px 0;"><i data-lucide="brain" style="width:11px; height:11px; color:#8b5cf6; vertical-align:middle; margin-right:4px;"></i> AI has identified an increase of <b>18%</b> in equipment failure incidents in <b>Zone C</b>.</p>
+                <p style="margin: 0 0 6px 0; font-weight: 800; color: var(--text-primary);">Recommended Actions:</p>
+                <div style="display: flex; flex-direction: column; gap: 4px; font-size: 9px;">
+                    <span>✓ Inspect critical assets in Zone C</span>
+                    <span>✓ Verify equipment maintenance schedules</span>
+                    <span>✓ Increase monitoring for high-risk assets</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card" style="padding: 16px 20px; display: flex; flex-direction: column;">
+            <h3 style="margin: 0 0 12px 0; font-size: 13px; font-weight: 800; color: var(--text-primary); border-bottom: 1px solid var(--border); padding-bottom: 8px;">Quick Actions</h3>
+            <div style="display: flex; flex-direction: column; gap: 8px; flex-grow: 1;">
+                <div class="quick-action-item" onclick="quickAction('report')">
+                    <i data-lucide="alert-triangle" style="width:14px; height:14px; color: var(--danger);"></i>
+                    Report New Incident
+                </div>
+                <div class="quick-action-item" onclick="quickAction('investigate')">
+                    <i data-lucide="search" style="width:14px; height:14px; color: var(--primary);"></i>
+                    Create Investigation
+                </div>
+                <div class="quick-action-item" onclick="quickAction('broadcast')">
+                    <i data-lucide="radio" style="width:14px; height:14px; color: var(--warning);"></i>
+                    Emergency Broadcast
+                </div>
+                <div class="quick-action-item" onclick="quickAction('generate')">
+                    <i data-lucide="file-text" style="width:14px; height:14px; color: var(--success);"></i>
+                    Generate Incident Report
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- ALL INCIDENTS TAB (Database-backed) -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div class="inc-view-panel" id="inc-view-all-incidents" style="display: none;">
+    <div class="card" style="padding: 20px;">
+        <h3 style="margin: 0 0 16px 0; font-size: 15px; font-weight: 800; color: var(--text-primary); border-bottom: 1px solid var(--border); padding-bottom: 10px;">All Incident Records</h3>
+        {% if all_incidents %}
+        <div style="overflow-x: auto;">
+            <table class="inc-register-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Incident Title</th>
+                        <th>Location</th>
+                        <th>Severity</th>
+                        <th>Status</th>
+                        <th>Reported At</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for incident in all_incidents %}
+                    <tr>
+                        <td style="font-family: monospace; color: var(--text-primary);">{{ incident.incident_number }}</td>
+                        <td style="font-weight: 800; color: var(--text-primary);">{{ incident.title }}</td>
+                        <td>{{ incident.zone.name }}</td>
+                        <td>
+                            <span style="font-weight:800; color:{% if incident.severity == 'Critical' %}#dc2626{% elif incident.severity == 'High' %}#ea580c{% else %}#eab308{% endif %};">{{ incident.severity }}</span>
+                        </td>
+                        <td>{{ incident.status }}</td>
+                        <td>{{ incident.detected_at|date:"Y-m-d H:i" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="padding: 40px; text-align: center; color: var(--text-secondary);">
+            <i data-lucide="alert-circle" style="width:48px; height:48px; color: var(--border); margin-bottom:12px;"></i>
+            <p style="margin: 0;">No incidents found in the database register.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Placeholder tabs -->
+<div class="inc-view-panel" id="inc-view-reported" style="display: none;">
+    <div class="card" style="padding: 40px; text-align: center; color: var(--text-secondary);">
+        <i data-lucide="alert-circle" style="width:48px; height:48px; color: var(--border); margin-bottom:12px;"></i>
+        <h3 style="font-size: 16px; color: var(--text-primary); margin: 0 0 8px 0;">Reported Incidents</h3>
+        <p style="margin: 0; font-size: 13px;">Self-reported safety incidents from field personnel.</p>
+    </div>
+</div>
+
+<div class="inc-view-panel" id="inc-view-investigation" style="display: none;">
+    <div class="card" style="padding: 40px; text-align: center; color: var(--text-secondary);">
+        <i data-lucide="search" style="width:48px; height:48px; color: var(--border); margin-bottom:12px;"></i>
+        <h3 style="font-size: 16px; color: var(--text-primary); margin: 0 0 8px 0;">Investigation Panel</h3>
+        <p style="margin: 0; font-size: 13px;">Root cause analysis worksheets and investigation tracker.</p>
+    </div>
+</div>
+
+<div class="inc-view-panel" id="inc-view-actions" style="display: none;">
+    <div class="card" style="padding: 40px; text-align: center; color: var(--text-secondary);">
+        <i data-lucide="clipboard-list" style="width:48px; height:48px; color: var(--border); margin-bottom:12px;"></i>
+        <h3 style="font-size: 16px; color: var(--text-primary); margin: 0 0 8px 0;">Corrective Actions</h3>
+        <p style="margin: 0; font-size: 13px;">CAPA assignments and corrective action tracking.</p>
+    </div>
+</div>
+
+<div class="inc-view-panel" id="inc-view-lessons" style="display: none;">
+    <div class="card" style="padding: 40px; text-align: center; color: var(--text-secondary);">
+        <i data-lucide="book-open" style="width:48px; height:48px; color: var(--border); margin-bottom:12px;"></i>
+        <h3 style="font-size: 16px; color: var(--text-primary); margin: 0 0 8px 0;">Lessons Learned</h3>
+        <p style="margin: 0; font-size: 13px;">Post-incident review knowledge base.</p>
+    </div>
+</div>
+
+<div class="inc-view-panel" id="inc-view-reports" style="display: none;">
+    <div class="card" style="padding: 40px; text-align: center; color: var(--text-secondary);">
+        <i data-lucide="bar-chart-2" style="width:48px; height:48px; color: var(--border); margin-bottom:12px;"></i>
+        <h3 style="font-size: 16px; color: var(--text-primary); margin: 0 0 8px 0;">Incident Reports</h3>
+        <p style="margin: 0; font-size: 13px;">Monthly and quarterly incident statistics and compliance reports.</p>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- MODAL: Incident Details -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div id="incident-detail-modal" style="position: fixed; inset: 0; background: rgba(15,23,42,0.6); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 1000;">
+    <div class="card" style="width: 440px; padding: 24px; display: flex; flex-direction: column; gap: 14px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px;">
+            <h3 style="margin: 0; font-size: 15px; font-weight: 800; color: var(--text-primary);">Incident Details</h3>
+            <button class="btn btn-secondary" style="padding: 4px 6px; min-width:0;" onclick="closeIncidentModal()"><i data-lucide="x" style="width:14px; height:14px;"></i></button>
+        </div>
+
+        <div>
+            <div style="font-size: 9px; font-weight: 800; color: var(--primary); font-family: monospace; margin-bottom: 4px;" id="inc-modal-id">INC-250517-001</div>
+            <h4 id="inc-modal-title" style="margin: 0; font-size: 14px; font-weight: 800; color: var(--text-primary);">Fire in Turbine Area</h4>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 11px; font-weight: 700; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 14px 0;">
+            <div>
+                <div style="color: var(--text-muted); font-size: 9px; margin-bottom: 2px;">Location</div>
+                <div id="inc-modal-location" style="color: var(--text-primary);">Turbine Area - Zone B</div>
+            </div>
+            <div>
+                <div style="color: var(--text-muted); font-size: 9px; margin-bottom: 2px;">Severity</div>
+                <span id="inc-modal-severity" class="badge badge-error">Critical</span>
+            </div>
+            <div>
+                <div style="color: var(--text-muted); font-size: 9px; margin-bottom: 2px;">Status</div>
+                <div id="inc-modal-status" style="color: var(--text-primary);">Open</div>
+            </div>
+            <div>
+                <div style="color: var(--text-muted); font-size: 9px; margin-bottom: 2px;">Reported At</div>
+                <div id="inc-modal-time" style="color: var(--text-primary);">May 24, 10:24 AM</div>
+            </div>
+            <div>
+                <div style="color: var(--text-muted); font-size: 9px; margin-bottom: 2px;">Assigned To</div>
+                <div id="inc-modal-assignee" style="color: var(--text-primary);">Ramesh Yadav</div>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; justify-content: flex-end;">
+            <button class="btn btn-secondary" onclick="closeIncidentModal()">Close</button>
+            <button class="btn btn-primary" onclick="alert('Escalating incident to emergency response team...'); closeIncidentModal();">Escalate Incident</button>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- MODAL: Report New Incident -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div id="report-incident-modal" style="position: fixed; inset: 0; background: rgba(15,23,42,0.6); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 1000;">
+    <div class="card" style="width: 400px; padding: 24px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 16px;">
+            <h3 style="margin: 0; font-size: 15px; font-weight: 800; color: var(--text-primary);">Report New Incident</h3>
+            <button class="btn btn-secondary" style="padding: 4px 6px; min-width:0;" onclick="closeReportModal()"><i data-lucide="x" style="width:14px; height:14px;"></i></button>
+        </div>
+
+        <form onsubmit="submitNewIncident(event)" style="display: flex; flex-direction: column; gap: 12px; font-size: 11px; font-weight: 700; color: var(--text-secondary);">
+            <div>
+                <label style="display:block; margin-bottom:4px;">Incident Title *</label>
+                <input type="text" id="rpt-inc-title" required placeholder="e.g. Fire detected in turbine area" style="width:100%; padding:8px; border:1px solid var(--border); border-radius:6px; background:var(--surface); color:var(--text-primary); font-weight:600;">
+            </div>
+            <div>
+                <label style="display:block; margin-bottom:4px;">Location / Zone *</label>
+                <input type="text" id="rpt-inc-location" required placeholder="e.g. Turbine Area - Zone B" style="width:100%; padding:8px; border:1px solid var(--border); border-radius:6px; background:var(--surface); color:var(--text-primary); font-weight:600;">
+            </div>
+            <div>
+                <label style="display:block; margin-bottom:4px;">Severity Level</label>
+                <select id="rpt-inc-severity" style="width:100%; padding:8px; border:1px solid var(--border); border-radius:6px; background:var(--surface); color:var(--text-primary); font-weight:600;">
+                    <option>Critical</option>
+                    <option>High</option>
+                    <option selected>Medium</option>
+                    <option>Low</option>
+                    <option>Info</option>
+                </select>
+            </div>
+            <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 10px;">
+                <button type="button" class="btn btn-secondary" onclick="closeReportModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">Submit Report</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="{% static 'js/incident-center.js' %}?v=1.3"></script>
+{% endblock %}

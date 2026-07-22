@@ -1,0 +1,475 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}AI Command Center | INDRA OS{% endblock %}
+{% block breadcrumb %}AI Command Center{% endblock %}
+
+{% block content %}
+<!-- Link Custom AI Command CSS -->
+<link rel="stylesheet" href="{% static 'css/ai-command.css' %}?v=1.2">
+
+<!-- Top Action Header Row -->
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; margin-top: -12px;">
+    <div>
+        <h1 style="font-size: 20px; font-weight: 800; color: var(--text-primary); margin: 0;">AI Command Center</h1>
+        <span style="font-size: 11px; color: var(--text-muted); font-weight: 600;">Your intelligent industrial assistant</span>
+    </div>
+    
+    <!-- Search Bar in center -->
+    <div style="position: relative; width: 320px;">
+        <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: var(--text-muted);"></i>
+        <input type="text" placeholder="Search anything... (Ctrl K)" style="width: 100%; padding: 8px 12px 8px 36px; border: 1px solid var(--border); border-radius: 8px; font-size: 12px; background: #ffffff; color: var(--text-primary);" readonly>
+    </div>
+
+    <!-- Header Actions -->
+    <div style="display: flex; align-items: center; gap: 12px;">
+        <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; background: rgba(34, 197, 94, 0.08); border-radius: 9999px; font-size: 11px; color: var(--success); font-weight: 700;">
+            <span style="width: 6px; height: 6px; border-radius: 50%; background: var(--success); display: block;"></span> System Online
+        </span>
+        
+        <button class="btn btn-secondary" style="padding: 8px; border-radius: 8px; position: relative;" onclick="alert('Viewing notifications feed...')">
+            <i data-lucide="bell" style="width: 16px; height: 16px;"></i>
+            <span style="position: absolute; top: -2px; right: -2px; width: 14px; height: 14px; border-radius: 50%; background: var(--danger); color: white; font-size: 8px; font-weight: 800; display: flex; align-items: center; justify-content: center;">12</span>
+        </button>
+        
+        <button class="btn btn-secondary" style="padding: 8px; border-radius: 8px;" onclick="alert('Opening Help Documentation...')">
+            <i data-lucide="help-circle" style="width: 16px; height: 16px;"></i>
+        </button>
+
+        <button class="btn btn-secondary" style="padding: 8px; border-radius: 8px;" onclick="location.href='/settings/'">
+            <i data-lucide="settings" style="width: 16px; height: 16px;"></i>
+        </button>
+
+        <button class="btn btn-primary" style="padding: 8px 14px; font-size: 12px; display: flex; align-items: center; gap: 6px;" onclick="startNewConversation()">
+            <i data-lucide="sparkles" style="width: 14px; height: 14px; fill: currentColor;"></i>
+            <span>New Conversation</span>
+            <i data-lucide="arrow-right" style="width: 12px; height: 12px;"></i>
+        </button>
+    </div>
+</div>
+
+<!-- Main Split Layout Grid -->
+<div class="command-grid">
+    <!-- Chat Viewport (Left) -->
+    <div class="chat-viewport">
+        <!-- Messages box -->
+        <div class="chat-scroll" id="chat-scroll-container">
+            <!-- Initial Welcome Banner -->
+            <div class="welcome-card" id="initial-welcome-block">
+                <div class="welcome-logo">
+                    <i data-lucide="sparkles" style="width:20px; height:20px; fill:currentColor;"></i>
+                </div>
+                <div>
+                    <h2 style="font-size: 14px; font-weight: 800; color: var(--text-primary); margin: 0;">Good morning, Plant Manager!</h2>
+                    <p style="font-size: 12px; color: var(--text-muted); margin: 2px 0 0 0;">How can I help you today?</p>
+                </div>
+            </div>
+
+            <!-- Pre-rendered conversation matching the mockup -->
+            <!-- User message -->
+            <div class="chat-bubble-user">
+                <div>What's the risk situation in Boiler House Zone C?</div>
+                <div style="text-align:right; font-size:9px; color:var(--text-muted); font-weight:600; margin-top:4px;">
+                    10:24 AM <i data-lucide="check-check" style="width:10px;height:10px;display:inline-block;vertical-align:middle;color:var(--primary);"></i>
+                </div>
+            </div>
+
+            <!-- AI Response -->
+            <div class="chat-bubble-ai">
+                <div class="ai-header">
+                    <div class="ai-brand">
+                        <i data-lucide="sparkles" style="width:14px;height:14px;color:var(--primary);"></i>
+                        <span>INDRA AI</span>
+                        <span style="font-size:10px; font-weight:500; color:var(--text-muted); margin-left:4px; display:inline-flex; align-items:center; gap:2px; cursor:pointer;" onclick="switchCommandTab('reasoning')">
+                            ● Thinking... <i data-lucide="chevron-down" style="width:10px;height:10px;"></i>
+                        </span>
+                    </div>
+                    <span style="font-size:10px; color:var(--text-muted); font-weight:600;">10:24 AM</span>
+                </div>
+                
+                <div>
+                    At 10:24 AM, I detected an abnormal increase in methane concentration near Boiler House Zone C.
+                    <br><br>
+                    Combined with an active Hot Work Permit and 3 workers inside the confined area, I estimate a <strong style="color:var(--danger);">92% explosion risk</strong> within the next 18 minutes.
+                    <br><br>
+                    I recommend immediate evacuation and temporary suspension of maintenance activities.
+                </div>
+
+                <!-- Evidence Summary Sub-grid inside bubble -->
+                <div class="evidence-grid">
+                    <!-- Gas -->
+                    <div class="evidence-card" style="border-left: 3px solid var(--danger);">
+                        <span class="evidence-lbl">Gas (Methane)</span>
+                        <span class="evidence-val" style="color: var(--danger);">1200 PPM</span>
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span class="evidence-trend" style="color: var(--danger);">↑ 320 PPM (15m)</span>
+                        </div>
+                        <div class="evidence-sparkline" style="display:flex; align-items:flex-end; gap:2px;">
+                            <div style="background:var(--danger); height:30%; width:100%; border-radius:1px;"></div>
+                            <div style="background:var(--danger); height:50%; width:100%; border-radius:1px;"></div>
+                            <div style="background:var(--danger); height:90%; width:100%; border-radius:1px;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Temp -->
+                    <div class="evidence-card" style="border-left: 3px solid var(--warning);">
+                        <span class="evidence-lbl">Temperature</span>
+                        <span class="evidence-val" style="color: var(--warning);">68 °C</span>
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span class="evidence-trend" style="color: var(--warning);">↑ 8 °C (15m)</span>
+                        </div>
+                        <div class="evidence-sparkline" style="display:flex; align-items:flex-end; gap:2px;">
+                            <div style="background:var(--warning); height:40%; width:100%; border-radius:1px;"></div>
+                            <div style="background:var(--warning); height:60%; width:100%; border-radius:1px;"></div>
+                            <div style="background:var(--warning); height:80%; width:100%; border-radius:1px;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Pressure -->
+                    <div class="evidence-card" style="border-left: 3px solid var(--primary);">
+                        <span class="evidence-lbl">Pressure</span>
+                        <span class="evidence-val" style="color: var(--primary);">8.6 Bar</span>
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span class="evidence-trend" style="color: var(--text-muted);">Stable</span>
+                        </div>
+                        <div class="evidence-sparkline" style="display:flex; align-items:flex-end; gap:2px;">
+                            <div style="background:var(--primary); height:60%; width:100%; border-radius:1px;"></div>
+                            <div style="background:var(--primary); height:65%; width:100%; border-radius:1px;"></div>
+                            <div style="background:var(--primary); height:60%; width:100%; border-radius:1px;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Wind Direction -->
+                    <div class="evidence-card" style="border-left: 3px solid var(--success);">
+                        <span class="evidence-lbl">Wind Direction</span>
+                        <span class="evidence-val" style="color: var(--success);">SW 12 km/h</span>
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span class="evidence-trend" style="color: var(--success);">Towards Zone C</span>
+                        </div>
+                        <div class="evidence-sparkline" style="display:flex; align-items:flex-end; gap:2px;">
+                            <div style="background:var(--success); height:40%; width:100%; border-radius:1px;"></div>
+                            <div style="background:var(--success); height:50%; width:100%; border-radius:1px;"></div>
+                            <div style="background:var(--success); height:45%; width:100%; border-radius:1px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Typing Indicator (hidden by default) -->
+            <div class="chat-bubble-ai" id="chat-typing-indicator" style="display:none; align-self:flex-start;">
+                <div class="ai-brand" style="margin-bottom:0; border-bottom:none; padding-bottom:0;">
+                    <i data-lucide="sparkles" style="width:14px;height:14px;color:var(--primary); animation:pulse 1s infinite;"></i>
+                    <span>INDRA AI is thinking</span>
+                    <span class="typing-bubbles" style="margin-left:4px;">
+                        <span class="typing-dot"></span>
+                        <span class="typing-dot"></span>
+                        <span class="typing-dot"></span>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Suggested prompts and Textarea input -->
+        <div class="chat-input-wrapper">
+            <!-- Suggested Prompts buttons -->
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
+                <button class="suggest-btn" onclick="triggerPredefinedPrompt('evidence')">Show me more evidence</button>
+                <button class="suggest-btn" onclick="triggerPredefinedPrompt('ignore')">What if we ignore this?</button>
+                <button class="suggest-btn" onclick="triggerPredefinedPrompt('workflow')">Start emergency workflow</button>
+                <button class="suggest-btn" onclick="triggerPredefinedPrompt('report')">Summarize in report</button>
+            </div>
+            
+            <!-- Chat text box -->
+            <div class="chat-input-row">
+                <button class="chat-action-btn" onclick="alert('Adding attachments...')"><i data-lucide="paperclip" style="width: 16px; height: 16px;"></i></button>
+                <button class="chat-action-btn" onclick="alert('Adding images...')"><i data-lucide="image" style="width: 16px; height: 16px;"></i></button>
+                <button class="chat-action-btn" onclick="alert('Microphone input activated...')"><i data-lucide="mic" style="width: 16px; height: 16px;"></i></button>
+                
+                <input type="text" id="chat-textarea-input" class="chat-textarea" placeholder="Ask anything about your plant..." style="flex:1; border:none; background:none;">
+                
+                <button class="btn btn-primary" style="border-radius: 50%; width: 34px; height: 34px; min-width: 34px; padding:0; display:flex; align-items:center; justify-content:center; box-shadow: 0 4px 10px rgba(37,99,235,0.3);" onclick="sendCustomMessage()">
+                    <i data-lucide="send" style="width: 14px; height: 14px;"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analytics Panel (Right) -->
+    <div class="side-panel">
+        <!-- Tab selector headers -->
+        <div class="card" style="padding: 20px; display: flex; flex-direction: column; gap: 16px; flex-grow:1;">
+            <div style="display:flex; border-bottom: 1px solid var(--border); gap: 16px; margin-bottom: 8px;">
+                <button class="tab-navigation-btn active" onclick="switchCommandTab('reasoning')" style="background:none; border:none; border-bottom:2px solid var(--primary); padding-bottom:8px; font-weight:700; font-size:12px; color:var(--text-primary); cursor:pointer;">AI Reasoning</button>
+                <button class="tab-navigation-btn" onclick="switchCommandTab('evidence')" style="background:none; border:none; border-bottom:2px solid transparent; padding-bottom:8px; font-weight:700; font-size:12px; color:var(--text-muted); cursor:pointer;">Evidence</button>
+                <button class="tab-navigation-btn" onclick="switchCommandTab('context')" style="background:none; border:none; border-bottom:2px solid transparent; padding-bottom:8px; font-weight:700; font-size:12px; color:var(--text-muted); cursor:pointer;">Context</button>
+                <button class="tab-navigation-btn" onclick="switchCommandTab('history')" style="background:none; border:none; border-bottom:2px solid transparent; padding-bottom:8px; font-weight:700; font-size:12px; color:var(--text-muted); cursor:pointer;">History</button>
+            </div>
+
+            <!-- Tab 1: AI Reasoning (Timeline and gauge side by side) -->
+            <div id="tab-content-reasoning" class="command-tab-content" style="display: block;">
+                <div style="display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; height: 100%;">
+                    <!-- Timeline steps -->
+                    <div>
+                        <h3 style="font-size: 11px; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); margin-bottom:12px;">Risk Reasoning</h3>
+                        <div class="timeline-vertical">
+                            <div class="timeline-step active">
+                                <span class="timeline-marker"></span>
+                                <span class="timeline-time">10:09 AM</span>
+                                <div class="timeline-title">Abnormal Gas Detected</div>
+                                <div class="timeline-desc">Methane level is 1200 PPM, exceeding the 880 PPM threshold.</div>
+                            </div>
+                            <div class="timeline-step active">
+                                <span class="timeline-marker"></span>
+                                <span class="timeline-time">10:10 AM</span>
+                                <div class="timeline-title">Active Hot Work Permit</div>
+                                <div class="timeline-desc">Permit #HWP-7823 welding operations underway near leak.</div>
+                            </div>
+                            <div class="timeline-step active">
+                                <span class="timeline-marker"></span>
+                                <span class="timeline-time">10:11 AM</span>
+                                <div class="timeline-title">Workers in Confined Space</div>
+                                <div class="timeline-desc">3 personnel detected in Zone C sector via tracking system.</div>
+                            </div>
+                            <div class="timeline-step active">
+                                <span class="timeline-marker"></span>
+                                <span class="timeline-time">10:12 AM</span>
+                                <div class="timeline-title">Wind Direction Effect</div>
+                                <div class="timeline-desc">Wind blowing SW 12 km/h, carrying gas pockets towards boilers.</div>
+                            </div>
+                            <div class="timeline-step critical">
+                                <span class="timeline-marker"></span>
+                                <span class="timeline-time">10:24 AM</span>
+                                <div class="timeline-title" style="color: var(--danger);">Risk Prediction</div>
+                                <div class="timeline-desc" style="font-weight:700;">AI model calculates 92% explosion threat.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Metrics cards -->
+                    <div style="display:flex; flex-direction:column; gap:16px;">
+                        <!-- Risk gauge card -->
+                        <div style="border: 1px solid var(--border); border-radius:10px; padding:12px; text-align:center; background:#fafafa;">
+                            <span style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Risk Score</span>
+                            <!-- SVG half-doughnut gauge -->
+                            <div class="gauge-svg-container" style="margin-top:10px;">
+                                <svg width="140" height="80" viewBox="0 0 140 80">
+                                    <path class="gauge-track" d="M 15 70 A 55 55 0 0 1 125 70"></path>
+                                    <path class="gauge-fill" d="M 15 70 A 55 55 0 0 1 125 70"></path>
+                                </svg>
+                                <div style="position:absolute; bottom:0; left:0; right:0; text-align:center;">
+                                    <div style="font-size:24px; font-weight:900; color:var(--danger); line-height:1;">92%</div>
+                                    <div style="font-size:9px; font-weight:700; color:var(--text-muted); margin-top:2px;">Explosion Risk</div>
+                                </div>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; font-size:10px; font-weight:700; margin-top:8px; border-top:1px solid rgba(0,0,0,0.03); padding-top:8px;">
+                                <span style="color:var(--danger);">● High Risk</span>
+                                <span style="color:var(--text-muted);"><i data-lucide="clock" style="width:10px;height:10px;display:inline-block;vertical-align:middle;"></i> Next 18 min</span>
+                            </div>
+                        </div>
+
+                        <!-- Risk Factors progress -->
+                        <div style="border: 1px solid var(--border); border-radius:10px; padding:12px; background:#fafafa; font-size:11px; flex-grow:1; display:flex; flex-direction:column; justify-content:space-between;">
+                            <span style="font-size:10px; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px; display:block;">Risk Factors</span>
+                            
+                            <div style="display:flex; flex-direction:column; gap:8px;">
+                                <div>
+                                    <div style="display:flex; justify-content:space-between; font-weight:700; color:var(--text-secondary); margin-bottom:2px;">
+                                        <span>Gas Concentration</span>
+                                        <span>40%</span>
+                                    </div>
+                                    <div style="height:4px; background:var(--border); border-radius:2px; overflow:hidden;"><div style="background:var(--danger); width:40%; height:100%;"></div></div>
+                                </div>
+                                <div>
+                                    <div style="display:flex; justify-content:space-between; font-weight:700; color:var(--text-secondary); margin-bottom:2px;">
+                                        <span>Hot Work</span>
+                                        <span>25%</span>
+                                    </div>
+                                    <div style="height:4px; background:var(--border); border-radius:2px; overflow:hidden;"><div style="background:var(--warning); width:25%; height:100%;"></div></div>
+                                </div>
+                                <div>
+                                    <div style="display:flex; justify-content:space-between; font-weight:700; color:var(--text-secondary); margin-bottom:2px;">
+                                        <span>Worker Presence</span>
+                                        <span>20%</span>
+                                    </div>
+                                    <div style="height:4px; background:var(--border); border-radius:2px; overflow:hidden;"><div style="background:var(--primary); width:20%; height:100%;"></div></div>
+                                </div>
+                                <div>
+                                    <div style="display:flex; justify-content:space-between; font-weight:700; color:var(--text-secondary); margin-bottom:2px;">
+                                        <span>Wind Direction</span>
+                                        <span>10%</span>
+                                    </div>
+                                    <div style="height:4px; background:var(--border); border-radius:2px; overflow:hidden;"><div style="background:var(--success); width:10%; height:100%;"></div></div>
+                                </div>
+                                <div>
+                                    <div style="display:flex; justify-content:space-between; font-weight:700; color:var(--text-secondary); margin-bottom:2px;">
+                                        <span>Other Factors</span>
+                                        <span>5%</span>
+                                    </div>
+                                    <div style="height:4px; background:var(--border); border-radius:2px; overflow:hidden;"><div style="background:var(--text-muted); width:5%; height:100%;"></div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: Evidence content -->
+            <div id="tab-content-evidence" class="command-tab-content" style="display: none; font-size:12px;">
+                <h3 style="font-weight:800; text-transform:uppercase; color:var(--text-muted); font-size:11px; margin-bottom:10px;">Telemetry Validation log</h3>
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                    <div style="padding:10px; background:#fafafa; border:1px solid var(--border); border-radius:6px;">
+                        <strong>Gas Sensor GS-304:</strong> 1200 PPM methane (Critical leak state triggered).
+                    </div>
+                    <div style="padding:10px; background:#fafafa; border:1px solid var(--border); border-radius:6px;">
+                        <strong>Thermal Couple TC-101:</strong> 68 °C surface temperature on Reactor C-2.
+                    </div>
+                    <div style="padding:10px; background:#fafafa; border:1px solid var(--border); border-radius:6px;">
+                        <strong>Pressure Gauge PG-401:</strong> 8.6 Bar line pressure (Stable limit bounds).
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 3: Context content -->
+            <div id="tab-content-context" class="command-tab-content" style="display: none; font-size:12px;">
+                <h3 style="font-weight:800; text-transform:uppercase; color:var(--text-muted); font-size:11px; margin-bottom:10px;">Active Work Context</h3>
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                    <div>
+                        <strong>Permits in Affected Area:</strong>
+                        <p style="margin:2px 0 0 0; color:var(--text-secondary);">Permit #HWP-7823: High-pressure pipe welding (Welder: John Doe). Status: Active.</p>
+                    </div>
+                    <div style="border-top:1px solid var(--border); padding-top:10px;">
+                        <strong>Workers Inside Confined Space:</strong>
+                        <ul style="margin:4px 0 0 0; padding-left:16px; color:var(--text-secondary);">
+                            <li>John Doe (ID: WRK-092)</li>
+                            <li>Jane Smith (ID: WRK-201)</li>
+                            <li>Alan Turing (ID: WRK-114)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 4: History content -->
+            <div id="tab-content-history" class="command-tab-content" style="display: none; font-size:12px;">
+                <h3 style="font-weight:800; text-transform:uppercase; color:var(--text-muted); font-size:11px; margin-bottom:10px;">Safety History Logs</h3>
+                <p style="color:var(--text-secondary); margin:0 0 8px 0;">No safety overrides logged on this shift.</p>
+                <div style="border-top: 1px solid var(--border); padding-top:8px;">
+                    <strong>Historical risk baseline:</strong> Average risk index 12% in Zone C. Current peak represents a <strong>7.6x anomaly.</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Row: Confidence & Incidents -->
+        <div style="display: grid; grid-template-columns: 1fr 1.3fr; gap: 16px; height: 160px;">
+            <!-- Confidence card -->
+            <div class="card" style="padding:16px; display:flex; flex-direction:column; justify-content:space-between; background:#ffffff;">
+                <span style="font-size:10px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">AI Confidence</span>
+                <div>
+                    <h4 style="font-size: 15px; font-weight:800; color:var(--success); margin: 0 0 4px 0;">High Confidence</h4>
+                    <p style="font-size: 10px; color: var(--text-secondary); margin:0; line-height: 1.4;">Based on 87% data reliability and real-time sensor validation.</p>
+                </div>
+                <div style="text-align:right;">
+                    <i data-lucide="shield-check" style="width:24px; height:24px; color:var(--success);"></i>
+                </div>
+            </div>
+
+            <!-- Similar Incidents card -->
+            <div class="card" style="padding:16px; display:flex; flex-direction:column; justify-content:space-between; background:#ffffff;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-size:10px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Similar Incidents</span>
+                    <a href="/reports/" style="font-size:10px; font-weight:700; color:var(--primary); text-decoration:none;">View All</a>
+                </div>
+                
+                <div style="display:flex; gap:8px; align-items:center; margin-top:8px;">
+                    <!-- Thumbnail incident image -->
+                    <img src="{% static 'images/industrial_fire_incident.png' %}" alt="Incident Thumbnail" style="width: 48px; height: 48px; border-radius: 6px; object-fit: cover; border: 1px solid var(--border);">
+                    <div style="font-size:10px; line-height:1.3;">
+                        <strong style="color:var(--text-primary);">Boiler House - Zone C</strong>
+                        <span style="color:var(--text-muted); display:block; font-size:8px;">May 12, 2024</span>
+                        <span style="display:inline-block; font-size:8px; background:rgba(220,38,38,0.06); color:var(--danger); font-weight:700; padding:1px 4px; border-radius:3px; margin-top:2px;">▲ Explosion</span>
+                    </div>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; font-size:9px; border-top:1px solid rgba(0,0,0,0.03); padding-top:6px; margin-top:4px; color:var(--text-secondary);">
+                    <span>Risk: <strong>89%</strong></span>
+                    <span>Outcome: <strong style="color:var(--warning);">Minor</strong></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recommended Actions Row (Bottom, spans full width) -->
+<div class="recom-actions-section">
+    <h2 style="font-size: 15px; font-weight: 800; color: var(--text-primary); margin: 0 0 16px 0;">Recommended Actions</h2>
+    
+    <div class="recom-grid">
+        <!-- Action 1: Evacuate -->
+        <div class="recom-card">
+            <div>
+                <span class="recom-badge immediate">Immediate</span>
+                <h3 style="font-size: 13px; font-weight: 800; color: var(--text-primary); margin: 0 0 6px 0; display:flex; align-items:center; gap:6px;">
+                    <i data-lucide="run" style="width:16px; height:16px; color:var(--danger);"></i>
+                    <span>Evacuate Area</span>
+                </h3>
+                <p style="font-size:11px; color:var(--text-secondary); margin:0; line-height:1.4;">Evacuate all workers from Boiler House Zone C immediately.</p>
+            </div>
+            <button class="btn btn-primary" onclick="triggerEvacuationAlarmScreen()" style="background:var(--danger); border:none; width:100%; justify-content:center; font-size:11px; padding: 8px 0; margin-top:12px;">Start Now</button>
+        </div>
+
+        <!-- Action 2: Suspend Hot Work -->
+        <div class="recom-card">
+            <div>
+                <span class="recom-badge high">High Priority</span>
+                <h3 style="font-size: 13px; font-weight: 800; color: var(--text-primary); margin: 0 0 6px 0; display:flex; align-items:center; gap:6px;">
+                    <i data-lucide="flame" style="width:16px; height:16px; color:var(--warning);"></i>
+                    <span>Suspend Hot Work</span>
+                </h3>
+                <p style="font-size:11px; color:var(--text-secondary); margin:0; line-height:1.4;">Suspend all hot work activities in Boiler House Zone C.</p>
+            </div>
+            <button class="btn btn-primary" onclick="suspendHotWorkPermit()" style="background:var(--warning); border:none; width:100%; justify-content:center; font-size:11px; padding: 8px 0; margin-top:12px;">Suspend Permit</button>
+        </div>
+
+        <!-- Action 3: Increase Ventilation -->
+        <div class="recom-card">
+            <div>
+                <span class="recom-badge high">High Priority</span>
+                <h3 style="font-size: 13px; font-weight: 800; color: var(--text-primary); margin: 0 0 6px 0; display:flex; align-items:center; gap:6px;">
+                    <i data-lucide="fan" style="width:16px; height:16px; color:var(--primary);"></i>
+                    <span>Increase Ventilation</span>
+                </h3>
+                <p style="font-size:11px; color:var(--text-secondary); margin:0; line-height:1.4;">Activate additional ventilation systems in Zone C.</p>
+            </div>
+            <button class="btn btn-primary" onclick="activateVentilationSystem()" style="background:var(--primary); border:none; width:100%; justify-content:center; font-size:11px; padding: 8px 0; margin-top:12px;">Activate System</button>
+        </div>
+
+        <!-- Action 4: Continuous Monitoring -->
+        <div class="recom-card">
+            <div>
+                <span class="recom-badge monitor">Monitor Closely</span>
+                <h3 style="font-size: 13px; font-weight: 800; color: var(--text-primary); margin: 0 0 6px 0; display:flex; align-items:center; gap:6px;">
+                    <i data-lucide="activity" style="width:16px; height:16px; color:#8b5cf6;"></i>
+                    <span>Continuous Mon.</span>
+                </h3>
+                <p style="font-size:11px; color:var(--text-secondary); margin:0; line-height:1.4;">Increase monitoring frequency to every 30 seconds.</p>
+            </div>
+            <button class="btn btn-primary" onclick="configurePollingRate()" style="background:#8b5cf6; border:none; width:100%; justify-content:center; font-size:11px; padding: 8px 0; margin-top:12px;">Configure Monitoring</button>
+        </div>
+
+        <!-- Action 5: Emergency Response -->
+        <div class="recom-card">
+            <div>
+                <span class="recom-badge prepare">Prepare</span>
+                <h3 style="font-size: 13px; font-weight: 800; color: var(--text-primary); margin: 0 0 6px 0; display:flex; align-items:center; gap:6px;">
+                    <i data-lucide="shield" style="width:16px; height:16px; color:var(--success);"></i>
+                    <span>Emergency Resp.</span>
+                </h3>
+                <p style="font-size:11px; color:var(--text-secondary); margin:0; line-height:1.4;">Alert emergency response team and prepare resources.</p>
+            </div>
+            <button class="btn btn-primary" onclick="dispatchResponseTeam()" style="background:var(--success); border:none; width:100%; justify-content:center; font-size:11px; padding: 8px 0; margin-top:12px;">Alert Team</button>
+        </div>
+    </div>
+</div>
+
+<!-- Load Page Logic script -->
+<script src="{% static 'js/ai-command.js' %}?v=1.2"></script>
+{% endblock %}

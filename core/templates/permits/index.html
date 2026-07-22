@@ -1,0 +1,642 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Permit Intelligence | INDRA OS{% endblock %}
+{% block breadcrumb %}Permit Intelligence{% endblock %}
+
+{% block content %}
+<!-- Include Chart.js and Lucide icons -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Link custom styles -->
+<link rel="stylesheet" href="{% static 'css/permit-intelligence.css' %}?v=1.2">
+
+<!-- Top Action Header Row -->
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; margin-top: -12px;">
+    <div>
+        <h1 style="font-size: 20px; font-weight: 800; color: var(--text-primary); margin: 0;">Permit Intelligence</h1>
+        <p style="font-size: 12px; color: var(--text-secondary); margin: 2px 0 0 0;">AI-powered permit management, risk assessment & compliance</p>
+    </div>
+</div>
+
+<!-- Navigation Tabs Row -->
+<div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+    <div style="display: flex; gap: 4px;">
+        <button class="permit-tab-btn active" onclick="setPermitTab('dashboard', this)">
+            <i data-lucide="layout" style="width: 14px; height: 14px;"></i>
+            <span>Dashboard</span>
+        </button>
+        <button class="permit-tab-btn" onclick="setPermitTab('all-permits', this)">
+            <i data-lucide="file-text" style="width: 14px; height: 14px;"></i>
+            <span>All Permits</span>
+        </button>
+        <button class="permit-tab-btn" onclick="setPermitTab('my-permits', this)">
+            <i data-lucide="user" style="width: 14px; height: 14px;"></i>
+            <span>My Permits</span>
+        </button>
+        <button class="permit-tab-btn" onclick="setPermitTab('approvals', this)">
+            <i data-lucide="check-square" style="width: 14px; height: 14px;"></i>
+            <span>Approvals</span>
+        </button>
+        <button class="permit-tab-btn" onclick="setPermitTab('calendar', this)">
+            <i data-lucide="calendar" style="width: 14px; height: 14px;"></i>
+            <span>Calendar</span>
+        </button>
+        <button class="permit-tab-btn" onclick="setPermitTab('templates', this)">
+            <i data-lucide="copy" style="width: 14px; height: 14px;"></i>
+            <span>Templates</span>
+        </button>
+        <button class="permit-tab-btn" onclick="setPermitTab('reports', this)">
+            <i data-lucide="bar-chart-2" style="width: 14px; height: 14px;"></i>
+            <span>Reports</span>
+        </button>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 12px;">
+        <button class="btn btn-primary" style="padding: 6px 14px; font-size: 11px; font-weight: 700;" onclick="openCreatePermitModal()">
+            <i data-lucide="file-plus" style="width: 13px; height: 13px;"></i>
+            <span>Create Permit</span>
+        </button>
+    </div>
+</div>
+
+<!-- KPI Scorecards & Filters Bar -->
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; margin-bottom: 24px; flex-wrap: wrap;">
+    <!-- Left KPI Scorecards Grid -->
+    <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; flex-grow: 1;">
+        <!-- Total Permits -->
+        <div class="card" style="padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; min-width: 140px;">
+            <div>
+                <span style="font-size: 9px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Total Permits</span>
+                <div style="font-size: 20px; font-weight: 800; color: var(--text-primary); margin-top: 4px;">142</div>
+                <div style="font-size: 9px; color: var(--success); font-weight: 700; margin-top: 2px;">+12% from last 7 days</div>
+            </div>
+            <div style="width: 28px; height: 28px; border-radius: 6px; background: rgba(59, 130, 246, 0.1); color: var(--primary); display: flex; align-items: center; justify-content: center;">
+                <i data-lucide="file-text" style="width: 14px; height: 14px;"></i>
+            </div>
+        </div>
+
+        <!-- Active Permits -->
+        <div class="card" style="padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; min-width: 140px;">
+            <div>
+                <span style="font-size: 9px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Active Permits</span>
+                <div style="font-size: 20px; font-weight: 800; color: var(--text-primary); margin-top: 4px;">58</div>
+                <div style="font-size: 9px; color: var(--success); font-weight: 700; margin-top: 2px;">41% of total</div>
+            </div>
+            <div style="width: 28px; height: 28px; border-radius: 6px; background: rgba(34, 197, 94, 0.1); color: var(--success); display: flex; align-items: center; justify-content: center;">
+                <i data-lucide="users" style="width: 14px; height: 14px;"></i>
+            </div>
+        </div>
+
+        <!-- Pending Approval -->
+        <div class="card" style="padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; min-width: 140px;">
+            <div>
+                <span style="font-size: 9px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Pending Approval</span>
+                <div style="font-size: 20px; font-weight: 800; color: var(--text-primary); margin-top: 4px;" id="count-pending-kpi">16</div>
+                <div style="font-size: 9px; color: var(--warning); font-weight: 700; margin-top: 2px;">11% of total</div>
+            </div>
+            <div style="width: 28px; height: 28px; border-radius: 6px; background: rgba(245, 158, 11, 0.1); color: var(--warning); display: flex; align-items: center; justify-content: center;">
+                <i data-lucide="clock" style="width: 14px; height: 14px;"></i>
+            </div>
+        </div>
+
+        <!-- Expired Permits -->
+        <div class="card" style="padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; min-width: 140px;">
+            <div>
+                <span style="font-size: 9px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Expired Permits</span>
+                <div style="font-size: 20px; font-weight: 800; color: var(--text-primary); margin-top: 4px;">04</div>
+                <div style="font-size: 9px; color: var(--danger); font-weight: 700; margin-top: 2px;">3% of total</div>
+            </div>
+            <div style="width: 28px; height: 28px; border-radius: 6px; background: rgba(239, 68, 68, 0.1); color: var(--danger); display: flex; align-items: center; justify-content: center;">
+                <i data-lucide="calendar" style="width: 14px; height: 14px;"></i>
+            </div>
+        </div>
+
+        <!-- High Risk Permits -->
+        <div class="card" style="padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; min-width: 140px;">
+            <div>
+                <span style="font-size: 9px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">High Risk Permits</span>
+                <div style="font-size: 20px; font-weight: 800; color: var(--danger); margin-top: 4px;">21</div>
+                <div style="font-size: 9px; color: var(--danger); font-weight: 700; margin-top: 2px;">36% of active</div>
+            </div>
+            <div style="width: 28px; height: 28px; border-radius: 6px; background: rgba(239, 68, 68, 0.1); color: var(--danger); display: flex; align-items: center; justify-content: center;">
+                <i data-lucide="shield-alert" style="width: 14px; height: 14px;"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Side filters selectors -->
+    <div style="display: flex; align-items: center; gap: 8px; background: #ffffff; border: 1px solid var(--border); padding: 8px 12px; border-radius: var(--border-radius-lg); box-shadow: var(--shadow-sm); flex-shrink: 0;">
+        <select class="filter-select" style="font-size: 10px; padding: 4px 8px;">
+            <option>All Plants</option>
+        </select>
+        <select class="filter-select" style="font-size: 10px; padding: 4px 8px;">
+            <option>All Zones</option>
+        </select>
+        <select class="filter-select" style="font-size: 10px; padding: 4px 8px;">
+            <option>All Permit Types</option>
+        </select>
+        <div style="font-size: 10px; font-weight: 700; border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; color: var(--text-secondary); cursor: pointer;" onclick="alert('Configuring calendar view range...')">
+            May 17 - May 24, 2025
+        </div>
+        <button class="btn btn-secondary" style="font-size: 10px; padding: 4px 8px;" onclick="alert('Adjusting columns mapping...')">
+            <i data-lucide="sliders-horizontal" style="width:11px; height:11px;"></i>
+        </button>
+    </div>
+</div>
+
+<!-- Tab Panel: Dashboard Kanban view -->
+<div class="permit-view-panel" id="view-dashboard" style="display: block;">
+    <div style="display: grid; grid-template-columns: 2.3fr 0.8fr; gap: 20px; margin-bottom: 24px;">
+        
+        <!-- Left: Permit Board columns -->
+        <div class="permit-kanban-board">
+            <!-- Column 1: Active -->
+            <div class="permit-kanban-column">
+                <div class="permit-column-header" style="color: var(--success);">
+                    <span>ACTIVE</span>
+                    <span class="badge badge-success" id="count-active">3</span>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:12px;" id="kanban-active-list">
+                    <!-- Injected dynamically via JS -->
+                </div>
+                <a href="#" style="font-size: 10px; font-weight: 800; color: var(--primary); text-decoration: none; text-align: center; display: block; margin-top: auto;" onclick="event.preventDefault(); setPermitTab('all-permits')">+ View All Active</a>
+            </div>
+
+            <!-- Column 2: Pending Approval -->
+            <div class="permit-kanban-column">
+                <div class="permit-column-header" style="color: var(--warning);">
+                    <span>PENDING APPROVAL</span>
+                    <span class="badge badge-warning" id="count-pending">3</span>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:12px;" id="kanban-pending-list">
+                    <!-- Injected dynamically via JS -->
+                </div>
+                <a href="#" style="font-size: 10px; font-weight: 800; color: var(--primary); text-decoration: none; text-align: center; display: block; margin-top: auto;" onclick="event.preventDefault(); setPermitTab('all-permits')">+ View All Pending</a>
+            </div>
+
+            <!-- Column 3: Under Review -->
+            <div class="permit-kanban-column">
+                <div class="permit-column-header" style="color: var(--primary);">
+                    <span>UNDER REVIEW</span>
+                    <span class="badge badge-info" id="count-review">3</span>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:12px;" id="kanban-review-list">
+                    <!-- Injected dynamically via JS -->
+                </div>
+                <a href="#" style="font-size: 10px; font-weight: 800; color: var(--primary); text-decoration: none; text-align: center; display: block; margin-top: auto;" onclick="event.preventDefault(); setPermitTab('all-permits')">+ View All Review</a>
+            </div>
+
+            <!-- Column 4: Expired / Rejected -->
+            <div class="permit-kanban-column">
+                <div class="permit-column-header" style="color: var(--danger);">
+                    <span>EXPIRED / REJECTED</span>
+                    <span class="badge badge-error" id="count-expired">3</span>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:12px;" id="kanban-expired-list">
+                    <!-- Injected dynamically via JS -->
+                </div>
+                <a href="#" style="font-size: 10px; font-weight: 800; color: var(--primary); text-decoration: none; text-align: center; display: block; margin-top: auto;" onclick="event.preventDefault(); setPermitTab('all-permits')">+ View All Expired</a>
+            </div>
+        </div>
+
+        <!-- Right Column: Analytics & Expirations list -->
+        <div style="display: flex; flex-direction: column; gap: 20px;">
+            <!-- Permit Analytics -->
+            <div class="card" style="padding: 16px 20px; display: flex; flex-direction: column; height: 230px;">
+                <span style="font-size: 11px; font-weight: 800; color: var(--text-primary); border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 12px; display: block;">Permit Analytics</span>
+                
+                <div style="display: flex; align-items: center; gap: 16px; flex-grow: 1;">
+                    <div style="width: 90px; height: 90px; position: relative; flex-shrink: 0;">
+                        <canvas id="permit-doughnut-chart"></canvas>
+                        <div class="doughnut-inner-val">
+                            <div style="font-size: 15px; font-weight: 800; color: var(--text-primary);">142</div>
+                            <div style="font-size: 7px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Total</div>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; font-size: 8.5px; font-weight: 700; color: var(--text-secondary); flex-grow: 1;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span style="display:flex; align-items:center; gap:3px;"><span style="width:4px; height:4px; border-radius:50%; background:#22c55e; display:block;"></span> Active</span>
+                            <span>58</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span style="display:flex; align-items:center; gap:3px;"><span style="width:4px; height:4px; border-radius:50%; background:#f59e0b; display:block;"></span> Pending</span>
+                            <span>16</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span style="display:flex; align-items:center; gap:3px;"><span style="width:4px; height:4px; border-radius:50%; background:#3b82f6; display:block;"></span> Review</span>
+                            <span>10</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span style="display:flex; align-items:center; gap:3px;"><span style="width:4px; height:4px; border-radius:50%; background:#ef4444; display:block;"></span> Expired</span>
+                            <span>04</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span style="display:flex; align-items:center; gap:3px;"><span style="width:4px; height:4px; border-radius:50%; background:#991b1b; display:block;"></span> Reject</span>
+                            <span>10</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span style="display:flex; align-items:center; gap:3px;"><span style="width:4px; height:4px; border-radius:50%; background:#64748b; display:block;"></span> Done</span>
+                            <span>44</span>
+                        </div>
+                    </div>
+                </div>
+
+                <a href="#" style="font-size: 11px; font-weight: 700; color: var(--primary); text-decoration: none; margin-top: auto; display: block;" onclick="event.preventDefault(); setPermitTab('reports')">
+                    View Detailed Report &rarr;
+                </a>
+            </div>
+
+            <!-- Upcoming Expirations -->
+            <div class="card" style="padding: 16px 20px; display: flex; flex-direction: column; height: 230px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 10px;">
+                    <span style="font-size: 11px; font-weight: 800; color: var(--text-primary);">Upcoming Expirations</span>
+                    <a href="#" style="font-size: 9px; font-weight: 700; color: var(--primary); text-decoration: none;">View All</a>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 8px; overflow-y: auto; flex-grow: 1;">
+                    <!-- Exp 1 -->
+                    <div class="alert-feed-item">
+                        <i data-lucide="clock" style="color:var(--danger); width: 15px; height: 15px; flex-shrink:0;"></i>
+                        <div style="flex-grow: 1;">
+                            <div style="display: flex; justify-content: space-between; font-size: 10px; font-weight: 700;">
+                                <span style="color: var(--text-primary);">PTW-250517-001</span>
+                                <span id="countdown-timer-1" data-seconds="9915" style="color: var(--danger); font-family: monospace;">02:45:15</span>
+                            </div>
+                            <div style="font-size: 8px; color: var(--text-muted); margin-top: 1px;">Hot Work - Boiler House Zone C</div>
+                        </div>
+                    </div>
+
+                    <!-- Exp 2 -->
+                    <div class="alert-feed-item">
+                        <i data-lucide="clock" style="color:var(--warning); width: 15px; height: 15px; flex-shrink:0;"></i>
+                        <div style="flex-grow: 1;">
+                            <div style="display: flex; justify-content: space-between; font-size: 10px; font-weight: 700;">
+                                <span style="color: var(--text-primary);">PTW-250517-002</span>
+                                <span id="countdown-timer-2" data-seconds="16522" style="color: var(--warning); font-family: monospace;">04:35:22</span>
+                            </div>
+                            <div style="font-size: 8px; color: var(--text-muted); margin-top: 1px;">Confined Space Entry - Tank A</div>
+                        </div>
+                    </div>
+
+                    <!-- Exp 3 -->
+                    <div class="alert-feed-item">
+                        <i data-lucide="calendar" style="color:var(--danger); width: 15px; height: 15px; flex-shrink:0;"></i>
+                        <div style="flex-grow: 1;">
+                            <div style="display: flex; justify-content: space-between; font-size: 10px; font-weight: 700;">
+                                <span style="color: var(--text-primary);">PTW-250518-001</span>
+                                <span style="color: var(--danger); font-weight:800;">1 Day Left</span>
+                            </div>
+                            <div style="font-size: 8px; color: var(--text-muted); margin-top: 1px;">Hot Work - Pipeline 128</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Bottom Row widgets: Calendar, Recent permits, and AI Assistant -->
+    <div style="display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 20px;">
+        
+        <!-- Permit Calendar -->
+        <div class="card" style="padding: 16px 20px; display: flex; flex-direction: column; gap: 12px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 8px;">
+                <span style="font-size: 11px; font-weight: 800; color: var(--text-primary);">Permit Calendar</span>
+                <span style="font-size: 9px; font-weight:700; color:var(--text-muted);">May 2025</span>
+            </div>
+
+            <div class="mini-calendar-grid">
+                <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+                <span style="opacity: 0.3;">28</span><span style="opacity: 0.3;">29</span><span style="opacity: 0.3;">30</span><span>1</span><span>2</span><span>3</span><span>4</span>
+                <span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span>
+                <span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span class="has-risk">17</span><span class="active">18</span>
+                <span>19</span><span class="has-risk">20</span><span>21</span><span>22</span><span>23</span><span>24</span><span>25</span>
+                <span>26</span><span>27</span><span>28</span><span>29</span><span>30</span><span>31</span><span style="opacity: 0.3;">1</span>
+            </div>
+        </div>
+
+        <!-- Recent Permits table -->
+        <div class="card" style="padding: 16px 20px; display: flex; flex-direction: column; gap: 10px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 8px;">
+                <span style="font-size: 11px; font-weight: 800; color: var(--text-primary);">Recent Permits</span>
+                <a href="#" style="font-size: 9px; font-weight: 700; color: var(--primary); text-decoration: none;" onclick="event.preventDefault(); setPermitTab('all-permits')">View All</a>
+            </div>
+
+            <div style="overflow-x: auto; flex-grow: 1;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 10px; text-align: left; font-weight: 700;">
+                    <thead>
+                        <tr style="color: var(--text-muted); border-bottom: 1px solid var(--border);">
+                            <th style="padding: 4px 0;">Permit ID</th>
+                            <th style="padding: 4px 0;">Type</th>
+                            <th style="padding: 4px 0;">Location</th>
+                            <th style="padding: 4px 0; text-align:center;">Risk</th>
+                            <th style="padding: 4px 0; text-align:right;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody style="color: var(--text-secondary);">
+                        <tr style="border-bottom: 1px solid var(--border-light);">
+                            <td style="padding: 4px 0; font-family:monospace; color:var(--text-primary);">PTW-250517-001</td>
+                            <td>Hot Work</td>
+                            <td>Boiler House</td>
+                            <td style="text-align:center; color:var(--danger)">High</td>
+                            <td style="text-align:right; color:var(--success)">Active</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid var(--border-light);">
+                            <td style="padding: 4px 0; font-family:monospace; color:var(--text-primary);">PTW-250517-002</td>
+                            <td>Confined Space</td>
+                            <td>Storage Tank</td>
+                            <td style="text-align:center; color:var(--warning)">Med</td>
+                            <td style="text-align:right; color:var(--success)">Active</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid var(--border-light);">
+                            <td style="padding: 4px 0; font-family:monospace; color:var(--text-primary);">PTW-250524-001</td>
+                            <td>Hot Work</td>
+                            <td>Pipeline 12B</td>
+                            <td style="text-align:center; color:var(--danger)">High</td>
+                            <td style="text-align:right; color:var(--warning)">Pending</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 4px 0; font-family:monospace; color:var(--text-primary);">PTW-250523-001</td>
+                            <td>Excavation</td>
+                            <td>Utility Area</td>
+                            <td style="text-align:center; color:var(--danger)">High</td>
+                            <td style="text-align:right; color:var(--primary)">Review</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- AI Permit Assistant chatbot widget -->
+        <div class="card" style="padding: 16px 20px; display: flex; flex-direction: column; gap: 8px; height: 240px; background: linear-gradient(135deg, rgba(99,102,241,0.03) 0%, rgba(139,92,246,0.03) 100%); border: 1px solid rgba(99,102,241,0.12);">
+            <span style="font-size: 11px; font-weight: 800; color: var(--text-primary); border-bottom: 1px solid var(--border); padding-bottom: 6px; display:block;">AI Permit Assistant</span>
+            
+            <!-- Dialogue logs box -->
+            <div id="chatbot-logs" style="flex-grow: 1; overflow-y: auto; padding-right: 4px; display: flex; flex-direction: column; gap: 8px;">
+                <div class="chat-message-bubble ai">
+                    <div style="width:20px; height:20px; border-radius:50%; background:#8b5cf6; color:#ffffff; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; flex-shrink:0;">AI</div>
+                    <div class="chat-bubble-content">
+                        Hello! I'm your AI Permit Assistant. How can I help you today?
+                    </div>
+                </div>
+            </div>
+
+            <!-- Suggestion Chips -->
+            <div style="display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; flex-shrink: 0; flex-wrap: wrap;">
+                <button class="chat-suggestion-chip" onclick="sendChatQuery('Show me all high risk permits')">High Risk Permits</button>
+                <button class="chat-suggestion-chip" onclick="sendChatQuery('Which permits are expiring today?')">Expiring Today</button>
+                <button class="chat-suggestion-chip" onclick="sendChatQuery('Analyze permit trends')">Analyze Trends</button>
+            </div>
+
+            <!-- Input area -->
+            <div style="display: flex; gap: 8px; border-top: 1px solid var(--border); padding-top: 6px; flex-shrink: 0;">
+                <input type="text" id="chatbot-input-field" placeholder="Ask anything about permits..." style="flex-grow: 1; border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; font-size: 10px; outline: none; font-weight: 600;" onkeydown="if(event.key === 'Enter') sendChatQuery()">
+                <button class="btn btn-primary" style="padding: 4px 8px; min-width: 0;" onclick="sendChatQuery()">
+                    <i data-lucide="send" style="width: 12px; height: 12px;"></i>
+                </button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Tab Panel: All Permits list -->
+<div class="permit-view-panel" id="view-all-permits" style="display: none;">
+    <!-- Search & Filters Toolbar -->
+    <div class="card" style="margin-bottom: 24px; padding: 16px;">
+        <form method="GET" style="display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 12px; align-items: center;">
+            <div style="position: relative;">
+                <input type="text" name="search" placeholder="Search by permit number or title..." value="{{ search_query|default:'' }}" style="width: 100%; padding: 10px 12px 10px 38px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; color: var(--text-primary);">
+                <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); width: 18px; height: 18px;"></i>
+            </div>
+            
+            <select name="permit_type" style="padding: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; color: var(--text-primary);">
+                <option value="">All Types</option>
+                {% for type in permit_types %}
+                    <option value="{{ type }}" {% if selected_permit_type == type %}selected{% endif %}>{{ type }}</option>
+                {% endfor %}
+            </select>
+            
+            <select name="status" style="padding: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; color: var(--text-primary);">
+                <option value="">All Statuses</option>
+                {% for st in statuses %}
+                    <option value="{{ st }}" {% if selected_status == st %}selected{% endif %}>{{ st }}</option>
+                {% endfor %}
+            </select>
+            
+            <div style="display: flex; gap: 8px;">
+                <button type="submit" class="btn btn-primary" style="padding: 10px 16px;">Apply</button>
+                {% if search_query or selected_permit_type or selected_status %}
+                    <a href="/permits/" class="btn btn-secondary" style="padding: 10px 16px; display: flex; align-items: center; justify-content: center;"><i data-lucide="x"></i></a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <!-- Permits Directory Grid -->
+    {% if permits %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px;">
+            {% for permit in permits %}
+                <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; position: relative;">
+                    <div style="position: absolute; top: 16px; right: 16px;">
+                        <span class="badge badge-{% if permit.status == 'Approved' %}success{% elif permit.status == 'Pending Approval' %}warning{% else %}secondary{% endif %}">{{ permit.status }}</span>
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <span style="font-size: 11px; font-family: monospace; text-transform: uppercase; color: var(--primary); font-weight: 700; display: block; margin-bottom: 4px;">{{ permit.permit_type }}</span>
+                        <h3 style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin: 0 0 6px 0;">{{ permit.permit_number }}: {{ permit.title }}</h3>
+                        <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin: 0;">{{ permit.description }}</p>
+                    </div>
+                    
+                    <div style="border-top: 1px solid var(--border); padding-top: 14px; margin-bottom: 16px; display: flex; flex-direction: column; gap: 8px; font-size: 13px;">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="color: var(--text-secondary);">Requester:</span>
+                            <span style="color: var(--text-primary); font-weight: 500;">{{ permit.worker.first_name }} {{ permit.worker.last_name }}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="color: var(--text-secondary);">Zone Location:</span>
+                            <span style="color: var(--text-primary); font-weight: 500;">{{ permit.zone.name }}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="color: var(--text-secondary);">Supervisor:</span>
+                            <span style="color: var(--text-primary); font-weight: 500;">{{ permit.supervisor.username }}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="color: var(--text-secondary);">Duration:</span>
+                            <span style="color: var(--text-primary); font-weight: 500; font-size: 12px;">{{ permit.start_time|date:"M d, H:i" }} - {{ permit.end_time|date:"H:i" }}</span>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 10px;">
+                        <a href="/admin/permits/workpermit/{{ permit.id }}/change/" class="btn btn-secondary" style="flex: 1; text-align: center; justify-content: center; font-size: 13px; padding: 8px;">
+                            <i data-lucide="file-text" style="width: 14px; height: 14px;"></i>
+                            <span>Modify Authorization</span>
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card" style="padding: 60px; text-align: center; color: var(--text-secondary);">
+            <i data-lucide="file-check" style="width: 64px; height: 64px; color: var(--border); margin-bottom: 16px;"></i>
+            <h3 style="font-size: 18px; color: var(--text-primary); margin: 0 0 8px 0;">No Work Permits Found</h3>
+            <p style="margin: 0; font-size: 14px;">Try adjusting your filters or search query to locate work authorizations.</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Standalone Tab Panels placeholders -->
+<div class="permit-view-panel" id="view-my-permits" style="display: none;">
+    <div class="card" style="padding: 40px; text-align: center; color: var(--text-secondary);">
+        <i data-lucide="user" style="width: 48px; height: 48px; color: var(--border); margin-bottom: 16px;"></i>
+        <h3 style="font-size: 16px; color: var(--text-primary); margin: 0 0 8px 0;">My Active Permits</h3>
+        <p style="margin: 0; font-size: 13px;">Personal shift authorizations list is compiled here.</p>
+    </div>
+</div>
+
+<div class="permit-view-panel" id="view-approvals" style="display: none;">
+    <div class="card" style="padding: 40px; text-align: center; color: var(--text-secondary);">
+        <i data-lucide="check-square" style="width: 48px; height: 48px; color: var(--border); margin-bottom: 16px;"></i>
+        <h3 style="font-size: 16px; color: var(--text-primary); margin: 0 0 8px 0;">Pending Authorization Signoffs</h3>
+        <p style="margin: 0; font-size: 13px;">Safety supervisor approval checklist is available here.</p>
+    </div>
+</div>
+
+<div class="permit-view-panel" id="view-calendar" style="display: none;">
+    <div class="card" style="padding: 40px; text-align: center; color: var(--text-secondary);">
+        <i data-lucide="calendar" style="width: 48px; height: 48px; color: var(--border); margin-bottom: 16px;"></i>
+        <h3 style="font-size: 16px; color: var(--text-primary); margin: 0 0 8px 0;">Permit Scheduling Calendar</h3>
+        <p style="margin: 0; font-size: 13px;">Full permit schedules monthly calendar matrix is available here.</p>
+    </div>
+</div>
+
+<div class="permit-view-panel" id="view-templates" style="display: none;">
+    <div class="card" style="padding: 40px; text-align: center; color: var(--text-secondary);">
+        <i data-lucide="copy" style="width: 48px; height: 48px; color: var(--border); margin-bottom: 16px;"></i>
+        <h3 style="font-size: 16px; color: var(--text-primary); margin: 0 0 8px 0;">Safety Permit Templates</h3>
+        <p style="margin: 0; font-size: 13px;">Pre-approved job safety analysis template records.</p>
+    </div>
+</div>
+
+<div class="permit-view-panel" id="view-reports" style="display: none;">
+    <div class="card" style="padding: 40px; text-align: center; color: var(--text-secondary);">
+        <i data-lucide="bar-chart-2" style="width: 48px; height: 48px; color: var(--border); margin-bottom: 16px;"></i>
+        <h3 style="font-size: 16px; color: var(--text-primary); margin: 0 0 8px 0;">Compliance Reports</h3>
+        <p style="margin: 0; font-size: 13px;">Monthly safety authorization statistics and violation audits.</p>
+    </div>
+</div>
+
+<!-- Modal Dialog: Permit Details -->
+<div id="permit-details-modal" style="position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 1000;">
+    <div class="card" style="width: 450px; padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px;">
+            <h3 style="margin: 0; font-size: 15px; font-weight: 800; color: var(--text-primary);">Work Authorization Details</h3>
+            <button class="btn btn-secondary" style="padding: 4px 6px; min-width: 0;" onclick="closePermitDetails()">
+                <i data-lucide="x" style="width: 14px; height: 14px;"></i>
+            </button>
+        </div>
+
+        <div>
+            <div style="font-size: 9px; font-weight:800; color:var(--primary); font-family:monospace; text-transform:uppercase; margin-bottom:4px;" id="modal-permit-type">Hot Work</div>
+            <h4 id="modal-permit-title" style="margin: 0; font-size: 14px; font-weight: 800; color: var(--text-primary);">Weld repairs on Boiler B-202 piping</h4>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 12px; font-weight: 700; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 14px 0;">
+            <div>
+                <div style="color: var(--text-muted); font-size: 10px; margin-bottom: 2px;">Permit Number</div>
+                <div id="modal-permit-id" style="font-family: monospace; color: var(--text-primary);">PTW-250517-001</div>
+            </div>
+            <div>
+                <div style="color: var(--text-muted); font-size: 10px; margin-bottom: 2px;">Assigned Operator</div>
+                <div id="modal-permit-assignee" style="color: var(--text-primary);">Ramesh Yadav</div>
+            </div>
+            <div>
+                <div style="color: var(--text-muted); font-size: 10px; margin-bottom: 2px;">Zone Location</div>
+                <div id="modal-permit-location" style="color: var(--text-primary);">Boiler House - Zone C</div>
+            </div>
+            <div>
+                <div style="color: var(--text-muted); font-size: 10px; margin-bottom: 2px;">Permit Status</div>
+                <span id="modal-permit-status" class="badge badge-success">Active</span>
+            </div>
+        </div>
+
+        <div>
+            <span style="font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px; display:block;">Safety Signoffs Checklist</span>
+            <div style="display:flex; flex-direction:column; gap:6px; font-size:11px; font-weight:700;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span style="color:var(--text-secondary);">Gas Testing Cleared</span>
+                    <span class="badge" id="modal-signoff-gas">Verified</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span style="color:var(--text-secondary);">Safety Officer Signoff</span>
+                    <span class="badge" id="modal-signoff-safety">Approved</span>
+                </div>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px;">
+            <button class="btn btn-secondary" onclick="closePermitDetails()">Close</button>
+            <button class="btn btn-primary" onclick="triggerSignoff()">Apply Supervisor Signature</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Dialog: Create Work Permit -->
+<div id="create-permit-modal" style="position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 1000;">
+    <div class="card" style="width: 400px; padding: 24px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 16px;">
+            <h3 style="margin: 0; font-size: 15px; font-weight: 800; color: var(--text-primary);">Create Safe Work Permit</h3>
+            <button class="btn btn-secondary" style="padding: 4px 6px; min-width:0;" onclick="closeCreatePermitModal()">
+                <i data-lucide="x" style="width: 14px; height: 14px;"></i>
+            </button>
+        </div>
+
+        <form onsubmit="saveNewPermit(event)" style="display: flex; flex-direction: column; gap: 12px; font-size: 11px; font-weight: 700; color: var(--text-secondary);">
+            <div>
+                <label style="display:block; margin-bottom:4px;">Permit Number *</label>
+                <input type="text" id="new-permit-id" required placeholder="e.g. PTW-250524-004" style="width:100%; padding:8px; border:1px solid var(--border); border-radius:6px; background:var(--surface); color:var(--text-primary); font-weight:600;">
+            </div>
+
+            <div>
+                <label style="display:block; margin-bottom:4px;">Permit Title / Job Description *</label>
+                <input type="text" id="new-permit-title" required placeholder="e.g. Hot repairs on compressor B-101" style="width:100%; padding:8px; border:1px solid var(--border); border-radius:6px; background:var(--surface); color:var(--text-primary); font-weight:600;">
+            </div>
+            
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                <div>
+                    <label style="display:block; margin-bottom:4px;">Permit Type</label>
+                    <select id="new-permit-type" style="width:100%; padding:8px; border:1px solid var(--border); border-radius:6px; background:var(--surface); color:var(--text-primary); font-weight:600;">
+                        <option>Hot Work</option>
+                        <option>Confined Space</option>
+                        <option>Electrical</option>
+                        <option>Excavation</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="display:block; margin-bottom:4px;">Risk Classification</label>
+                    <select id="new-permit-risk" style="width:100%; padding:8px; border:1px solid var(--border); border-radius:6px; background:var(--surface); color:var(--text-primary); font-weight:600;">
+                        <option value="high">High Risk</option>
+                        <option value="medium">Medium Risk</option>
+                        <option value="low">Low Risk</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label style="display:block; margin-bottom:4px;">Assigned Operator Name *</label>
+                <input type="text" id="new-permit-assignee" required placeholder="Full Name" style="width:100%; padding:8px; border:1px solid var(--border); border-radius:6px; background:var(--surface); color:var(--text-primary); font-weight:600;">
+            </div>
+
+            <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px;">
+                <button type="button" class="btn btn-secondary" onclick="closeCreatePermitModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">Submit to Supervisor</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Load script at the end -->
+<script src="{% static 'js/permit-intelligence.js' %}?v=1.2"></script>
+{% endblock %}

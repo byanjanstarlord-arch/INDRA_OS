@@ -1,0 +1,207 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}INDRA OS{% endblock %}</title>
+    
+    <!-- Global CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=1.2">
+    
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Additional Styles -->
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-logo" style="padding: 12px 24px; border-bottom: 1px solid var(--border); height: var(--header-height); display: flex; align-items: center;">
+                <img src="{% static 'images/logo.png' %}" alt="INDRA OS Logo" style="height: 38px; width: auto; object-fit: contain;">
+            </div>
+            
+            <nav class="sidebar-nav" style="flex: 1; overflow-y: auto; padding: 16px 12px; display: flex; flex-direction: column; gap: 4px;">
+                <a href="/dashboard/" class="nav-item" id="nav-dashboard">
+                    <i data-lucide="home"></i>
+                    <span>Overview</span>
+                </a>
+                <a href="/digital-twin/" class="nav-item" id="nav-digital-twin">
+                    <i data-lucide="box"></i>
+                    <span>Digital Twin</span>
+                </a>
+                <a href="/ai-assistant/" class="nav-item" id="nav-ai-assistant" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i data-lucide="cpu"></i>
+                        <span>AI Command Center</span>
+                    </div>
+                    <span style="background: rgba(37, 99, 235, 0.15); color: #2563eb; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.05em; margin-right: 6px;">New</span>
+                </a>
+                <a href="/mission-control/" class="nav-item" id="nav-mission-control">
+                    <i data-lucide="activity"></i>
+                    <span>Live Monitoring</span>
+                </a>
+                <a href="/scenario-studio/" class="nav-item" id="nav-scenario-studio">
+                    <i data-lucide="shield"></i>
+                    <span>Risk Intelligence</span>
+                </a>
+                <a href="/vision-ai/" class="nav-item" id="nav-vision-ai">
+                    <i data-lucide="eye"></i>
+                    <span>Vision AI</span>
+                </a>
+                <a href="/workers/" class="nav-item" id="nav-workers">
+                    <i data-lucide="users"></i>
+                    <span>Worker Safety</span>
+                </a>
+                <a href="/permits/" class="nav-item" id="nav-permits">
+                    <i data-lucide="file-check"></i>
+                    <span>Permit Intelligence</span>
+                </a>
+                <a href="/maintenance/" class="nav-item" id="nav-maintenance">
+                    <i data-lucide="wrench"></i>
+                    <span>Maintenance</span>
+                </a>
+                <a href="/incidents/" class="nav-item" id="nav-incidents">
+                    <i data-lucide="alert-circle"></i>
+                    <span>Incident Center</span>
+                </a>
+                <a href="/documents/" class="nav-item" id="nav-documents">
+                    <i data-lucide="file-text"></i>
+                    <span>Documents (RAG)</span>
+                </a>
+                <a href="/reports/" class="nav-item" id="nav-reports">
+                    <i data-lucide="file-bar-chart"></i>
+                    <span>Reports</span>
+                </a>
+                <a href="/analytics/" class="nav-item" id="nav-analytics">
+                    <i data-lucide="trending-up"></i>
+                    <span>Analytics</span>
+                </a>
+                <a href="/alerts/" class="nav-item" id="nav-alerts" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i data-lucide="bell"></i>
+                        <span>Alerts</span>
+                    </div>
+                    <span style="background: rgba(220, 38, 38, 0.15); color: #dc2626; font-size: 10px; font-weight: 800; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 6px;">12</span>
+                </a>
+                <a href="/settings/" class="nav-item" id="nav-settings">
+                    <i data-lucide="settings"></i>
+                    <span>Settings</span>
+                </a>
+            </nav>
+
+            <div style="border-top: 1px solid var(--border); padding: 12px 24px;">
+                <a href="#" class="nav-item" style="padding: 10px 0; gap: 8px; justify-content: flex-start; text-decoration: none; color: var(--text-secondary);" onclick="event.preventDefault(); document.querySelector('.sidebar').classList.toggle('collapsed')">
+                    <i data-lucide="chevron-left"></i>
+                    <span>Collapse</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left" style="gap: 32px;">
+                <div class="breadcrumb">
+                    <a href="/dashboard/">INDRA OS</a>
+                    <span style="margin: 0 4px;">/</span>
+                    <span style="color: var(--text-primary); font-weight: 600;">{% block breadcrumb %}Home{% endblock %}</span>
+                </div>
+                
+                <!-- Search Box -->
+                <div class="header-search-wrapper" style="position: relative; width: 340px;">
+                    <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: var(--text-muted);"></i>
+                    <input type="text" placeholder="Search assets, zones, workers, permits..." style="width: 100%; padding: 8px 12px 8px 36px; border-radius: 6px; border: 1px solid var(--border); font-size: 13px; background: #f8fafc; font-family: inherit; transition: var(--transition-fast); outline: none;" onfocus="this.style.borderColor='var(--primary)'; this.style.background='#ffffff';" onblur="this.style.borderColor='var(--border)'; this.style.background='#f8fafc';" onkeydown="if(event.key === 'Enter') alert('Searching for \'' + this.value + '\' in plant database...')">
+                </div>
+            </div>
+            
+            <div class="header-right" style="gap: 16px;">
+                <!-- Chat/Help Icons -->
+                <button class="notification-bell" aria-label="Messages" onclick="location.href='/ai-assistant/'">
+                    <i data-lucide="message-square" style="width: 19px; height: 19px;"></i>
+                </button>
+                
+                <button class="notification-bell" aria-label="Help" onclick="alert('Help & documentation is loading...')">
+                    <i data-lucide="help-circle" style="width: 19px; height: 19px;"></i>
+                </button>
+
+                <!-- Notification Bell -->
+                <button class="notification-bell" aria-label="Notifications" onclick="location.href='/alerts/'">
+                    <i data-lucide="bell" style="width: 19px; height: 19px;"></i>
+                    <span class="notification-badge"></span>
+                </button>
+                
+                <div style="width: 1px; height: 24px; background: var(--border); margin: 0 4px;"></div>
+
+                <!-- User Profile Dropdown -->
+                <div class="user-profile" onclick="location.href='/admin/'">
+                    <div class="avatar">
+                        {% if user.is_authenticated %}
+                            {{ user.username|slice:":2"|upper }}
+                        {% else %}
+                            PM
+                        {% endif %}
+                    </div>
+                    <div class="user-info">
+                        <span class="user-name">
+                            {% if user.is_authenticated %}
+                                {{ user.username }}
+                            {% else %}
+                                Plant Manager
+                            {% endif %}
+                        </span>
+                        <span class="user-role">
+                            {% if user.is_superuser %}
+                                Plant Manager
+                            {% elif user.role %}
+                                {{ user.role.name }}
+                            {% else %}
+                                Safety Officer
+                            {% endif %}
+                        </span>
+                    </div>
+                    <i data-lucide="chevron-down" style="width: 14px; height: 14px; color: var(--text-muted); margin-left: 4px;"></i>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <div class="page-header" style="display: none;">
+                <div>
+                    <h1 class="page-title">{% block page_title %}Overview{% endblock %}</h1>
+                    <p class="page-subtitle">{% block page_subtitle %}Live operational control.{% endblock %}</p>
+                </div>
+                <div>
+                    {% block page_actions %}{% endblock %}
+                </div>
+            </div>
+            
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <!-- Global JavaScript -->
+    <script src="{% static 'js/main.js' %}"></script>
+    
+    <!-- Initialize Lucide Icons -->
+    <script>
+        lucide.createIcons();
+        
+        // Highlight active sidebar navigation item dynamically
+        const currentPath = window.location.pathname;
+        document.querySelectorAll('.sidebar-nav .nav-item').forEach(item => {
+            const href = item.getAttribute('href');
+            if (href && (currentPath === href || (href !== '/' && currentPath.startsWith(href)))) {
+                item.classList.add('active');
+            } else {
+                item.classList.remove('active');
+            }
+        });
+    </script>
+    
+    <!-- Additional Scripts -->
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

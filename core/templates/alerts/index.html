@@ -1,0 +1,220 @@
+{% extends 'base.html' %}
+
+{% block title %}System Alerts | INDRA OS{% endblock %}
+{% block breadcrumb %}Alerts{% endblock %}
+{% block page_title %}System Alerts{% endblock %}
+{% block page_subtitle %}Review and manage all active plant safety alerts, machine anomalies, and security warnings.{% endblock %}
+
+{% block page_actions %}
+<button class="btn btn-primary" onclick="triggerMockAlert()">
+    <i data-lucide="plus-circle"></i>
+    <span>Trigger Test Incident</span>
+</button>
+{% endblock %}
+
+{% block content %}
+<div style="display: flex; flex-direction: column; gap: 24px;">
+    <!-- Alerts Filtering Tabs -->
+    <div class="card" style="padding: 12px 20px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+            <div style="display: flex; gap: 8px;">
+                <button class="btn btn-primary" style="padding: 8px 16px; font-size: 13px;" onclick="filterAlerts('all')">All Alarms (12)</button>
+                <button class="btn btn-secondary" style="padding: 8px 16px; font-size: 13px; color: var(--danger);" onclick="filterAlerts('critical')">Critical (3)</button>
+                <button class="btn btn-secondary" style="padding: 8px 16px; font-size: 13px; color: var(--warning);" onclick="filterAlerts('high')">Warning / High (6)</button>
+                <button class="btn btn-secondary" style="padding: 8px 16px; font-size: 13px; color: var(--success);" onclick="filterAlerts('info')">Info / Active (3)</button>
+            </div>
+            
+            <div style="font-size: 13px; color: var(--text-secondary);">
+                Last Updated: <span id="alerts-update-time" style="font-weight: 600;">10:24 AM</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Alarms Grid -->
+    <div class="card">
+        <h2 style="font-size: 16px; font-weight: 700; margin: 0 0 20px 0; color: var(--text-primary);">Active Security & Telemetry Alarms</h2>
+        
+        <div id="alerts-list-container" style="display: flex; flex-direction: column; gap: 16px;">
+            <!-- Alert 1 -->
+            <div class="alert-row" data-severity="critical" style="display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; background: #fff8f8; border: 1px solid #fee2e2; border-left: 5px solid var(--danger); border-radius: 8px; transition: var(--transition-fast);">
+                <div style="display: flex; align-items: flex-start; gap: 16px;">
+                    <div style="padding: 10px; background: rgba(220, 38, 38, 0.1); color: var(--danger); border-radius: 8px;">
+                        <i data-lucide="alert-octagon"></i>
+                    </div>
+                    <div>
+                        <h3 style="font-size: 15px; font-weight: 700; margin: 0 0 4px 0; color: var(--text-primary);">Gas Leak Detected</h3>
+                        <p style="font-size: 13px; color: var(--text-secondary); margin: 0 0 6px 0;">Hazardous gas leak registered at Boiler House core valves in Zone C.</p>
+                        <span style="font-size: 11px; color: var(--text-muted);">Source: Telemetry Receiver • Time: 10:24 AM • ID: AL-082</span>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <span class="badge badge-error" style="background: var(--danger); color: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 700;">Critical</span>
+                    <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="resolveAlert(this, 'AL-082')">Acknowledge</button>
+                </div>
+            </div>
+
+            <!-- Alert 2 -->
+            <div class="alert-row" data-severity="critical" style="display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; background: #fff8f8; border: 1px solid #fee2e2; border-left: 5px solid var(--danger); border-radius: 8px; transition: var(--transition-fast);">
+                <div style="display: flex; align-items: flex-start; gap: 16px;">
+                    <div style="padding: 10px; background: rgba(220, 38, 38, 0.1); color: var(--danger); border-radius: 8px;">
+                        <i data-lucide="shield-alert"></i>
+                    </div>
+                    <div>
+                        <h3 style="font-size: 15px; font-weight: 700; margin: 0 0 4px 0; color: var(--text-primary);">Intrusion Alarm - Zone F Boundary</h3>
+                        <p style="font-size: 13px; color: var(--text-secondary); margin: 0 0 6px 0;">Fence boundary breached near administrative warehouses.</p>
+                        <span style="font-size: 11px; color: var(--text-muted);">Source: Vision AI Camera 12 • Time: 10:22 AM • ID: AL-081</span>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <span class="badge badge-error" style="background: var(--danger); color: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 700;">Critical</span>
+                    <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="resolveAlert(this, 'AL-081')">Acknowledge</button>
+                </div>
+            </div>
+
+            <!-- Alert 3 -->
+            <div class="alert-row" data-severity="high" style="display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; background: #fffbeb; border: 1px solid #fef3c7; border-left: 5px solid var(--warning); border-radius: 8px; transition: var(--transition-fast);">
+                <div style="display: flex; align-items: flex-start; gap: 16px;">
+                    <div style="padding: 10px; background: rgba(234, 88, 12, 0.1); color: var(--warning); border-radius: 8px;">
+                        <i data-lucide="thermometer"></i>
+                    </div>
+                    <div>
+                        <h3 style="font-size: 15px; font-weight: 700; margin: 0 0 4px 0; color: var(--text-primary);">High Temp. Anomaly</h3>
+                        <p style="font-size: 13px; color: var(--text-secondary); margin: 0 0 6px 0;">Boiler core temp exceeded safety limit (reaches 105°C) in Turbine Area.</p>
+                        <span style="font-size: 11px; color: var(--text-muted);">Source: Sensor T-202 • Time: 10:18 AM • ID: AL-080</span>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <span class="badge badge-warning" style="background: var(--warning); color: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 700;">High</span>
+                    <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="resolveAlert(this, 'AL-080')">Acknowledge</button>
+                </div>
+            </div>
+
+            <!-- Alert 4 -->
+            <div class="alert-row" data-severity="high" style="display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; background: #fffbeb; border: 1px solid #fef3c7; border-left: 5px solid var(--warning); border-radius: 8px; transition: var(--transition-fast);">
+                <div style="display: flex; align-items: flex-start; gap: 16px;">
+                    <div style="padding: 10px; background: rgba(234, 88, 12, 0.1); color: var(--warning); border-radius: 8px;">
+                        <i data-lucide="flame"></i>
+                    </div>
+                    <div>
+                        <h3 style="font-size: 15px; font-weight: 700; margin: 0 0 4px 0; color: var(--text-primary);">Smoke Detected</h3>
+                        <p style="font-size: 13px; color: var(--text-secondary); margin: 0 0 6px 0;">Warehouse - Zone D sensors reporting elevated particulate concentration.</p>
+                        <span style="font-size: 11px; color: var(--text-muted);">Source: Sensor S-102 • Time: 10:15 AM • ID: AL-079</span>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <span class="badge badge-warning" style="background: var(--warning); color: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 700;">High</span>
+                    <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="resolveAlert(this, 'AL-079')">Acknowledge</button>
+                </div>
+            </div>
+
+            <!-- Alert 5 -->
+            <div class="alert-row" data-severity="high" style="display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; background: #fffbeb; border: 1px solid #fef3c7; border-left: 5px solid var(--warning); border-radius: 8px; transition: var(--transition-fast);">
+                <div style="display: flex; align-items: flex-start; gap: 16px;">
+                    <div style="padding: 10px; background: rgba(234, 88, 12, 0.1); color: var(--warning); border-radius: 8px;">
+                        <i data-lucide="user-x"></i>
+                    </div>
+                    <div>
+                        <h3 style="font-size: 15px; font-weight: 700; margin: 0 0 4px 0; color: var(--text-primary);">Worker Without Helmet</h3>
+                        <p style="font-size: 13px; color: var(--text-secondary); margin: 0 0 6px 0;">AI surveillance camera detected worker non-compliance in Assembly Line - Zone A.</p>
+                        <span style="font-size: 11px; color: var(--text-muted);">Source: Camera HSE-04 • Time: 10:10 AM • ID: AL-078</span>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <span class="badge badge-warning" style="background: var(--warning); color: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 700;">High</span>
+                    <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="resolveAlert(this, 'AL-078')">Acknowledge</button>
+                </div>
+            </div>
+
+            <!-- Alert 6 -->
+            <div class="alert-row" data-severity="info" style="display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; background: #f0fdf4; border: 1px solid #dcfce7; border-left: 5px solid var(--success); border-radius: 8px; transition: var(--transition-fast);">
+                <div style="display: flex; align-items: flex-start; gap: 16px;">
+                    <div style="padding: 10px; background: rgba(34, 197, 94, 0.1); color: var(--success); border-radius: 8px;">
+                        <i data-lucide="file-check"></i>
+                    </div>
+                    <div>
+                        <h3 style="font-size: 15px; font-weight: 700; margin: 0 0 4px 0; color: var(--text-primary);">Permit Expiring Soon</h3>
+                        <p style="font-size: 13px; color: var(--text-secondary); margin: 0 0 6px 0;">Hot Work Permit (PERMIT-2026-001) for Boiler piping repairs expires in 45 minutes.</p>
+                        <span style="font-size: 11px; color: var(--text-muted);">Source: Permit Registry • Time: 10:05 AM • ID: AL-077</span>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <span class="badge badge-success" style="background: var(--success); color: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 700;">Info</span>
+                    <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="resolveAlert(this, 'AL-077')">Acknowledge</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function filterAlerts(severity) {
+        const rows = document.querySelectorAll('.alert-row');
+        rows.forEach(row => {
+            if (severity === 'all' || row.dataset.severity === severity) {
+                row.style.display = 'flex';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    }
+
+    function resolveAlert(button, alertId) {
+        const row = button.closest('.alert-row');
+        row.style.opacity = '0.5';
+        button.disabled = true;
+        button.textContent = 'Acknowledged';
+        
+        // Show success toast
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.style.position = 'fixed';
+        toast.style.bottom = '24px';
+        toast.style.right = '24px';
+        toast.style.background = '#ffffff';
+        toast.style.border = '1px solid var(--border)';
+        toast.style.boxShadow = 'var(--shadow-md)';
+        toast.style.padding = '16px 20px';
+        toast.style.borderRadius = '8px';
+        toast.style.display = 'flex';
+        toast.style.alignItems = 'center';
+        toast.style.gap = '12px';
+        toast.style.zIndex = '9999';
+        toast.innerHTML = `<i data-lucide="check-circle" style="color: var(--success);"></i><div><strong style="display:block;font-size:14px;">Success</strong><span style="font-size:12px;color:var(--text-secondary);">Alert ${alertId} acknowledged.</span></div>`;
+        document.body.appendChild(toast);
+        lucide.createIcons();
+
+        setTimeout(() => {
+            toast.remove();
+        }, 3000);
+    }
+
+    function triggerMockAlert() {
+        const container = document.getElementById('alerts-list-container');
+        const alertId = 'AL-' + Math.floor(Math.random() * 900 + 100);
+        const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        
+        const newAlert = document.createElement('div');
+        newAlert.className = 'alert-row';
+        newAlert.dataset.severity = 'critical';
+        newAlert.style.cssText = 'display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; background: #fff8f8; border: 1px solid #fee2e2; border-left: 5px solid var(--danger); border-radius: 8px; transition: var(--transition-fast); margin-top: 10px; animation: slideIn 0.3s ease-out;';
+        newAlert.innerHTML = `
+            <div style="display: flex; align-items: flex-start; gap: 16px;">
+                <div style="padding: 10px; background: rgba(220, 38, 38, 0.1); color: var(--danger); border-radius: 8px;">
+                    <i data-lucide="radiation"></i>
+                </div>
+                <div>
+                    <h3 style="font-size: 15px; font-weight: 700; margin: 0 0 4px 0; color: var(--text-primary);">Radiation Warning</h3>
+                    <p style="font-size: 13px; color: var(--text-secondary); margin: 0 0 6px 0;">Test safety simulation event initiated by plant operator.</p>
+                    <span style="font-size: 11px; color: var(--text-muted);">Source: Simulation Tool • Time: ${time} • ID: ${alertId}</span>
+                </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <span class="badge badge-error" style="background: var(--danger); color: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 700;">Critical</span>
+                <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="resolveAlert(this, '${alertId}')">Acknowledge</button>
+            </div>
+        `;
+        container.insertBefore(newAlert, container.firstChild);
+        lucide.createIcons();
+    }
+</script>
+{% endblock %}

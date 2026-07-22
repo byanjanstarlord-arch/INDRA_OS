@@ -1,0 +1,759 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard | INDRA OS{% endblock %}
+{% block breadcrumb %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Include Chart.js via CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+/* Dashboard Redesign Components */
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 16px;
+    width: 100%;
+}
+
+.kpi-card-new {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--border-radius-lg);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition-fast);
+    position: relative;
+    overflow: hidden;
+}
+
+.kpi-card-new:hover {
+    box-shadow: var(--shadow);
+    border-color: var(--border-hover);
+    transform: translateY(-2px);
+}
+
+.kpi-card-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.kpi-card-lbl {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+}
+
+.kpi-card-val {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--text-primary);
+    line-height: 1.1;
+    margin-bottom: 2px;
+}
+
+.kpi-card-desc {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.kpi-sparkline {
+    width: 100%;
+    height: 24px;
+    margin-top: 8px;
+}
+
+/* Map Pins */
+.map-container {
+    position: relative;
+    width: 100%;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #0b1329;
+}
+
+.map-pin {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 10;
+    transition: var(--transition-fast);
+}
+
+.map-pin::after {
+    content: '';
+    position: absolute;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    opacity: 0;
+    animation: pulse-pin 2s infinite ease-out;
+}
+
+@keyframes pulse-pin {
+    0% {
+        transform: scale(0.5);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(2.2);
+        opacity: 0;
+    }
+}
+
+.pin-label-popover {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.95);
+    color: #ffffff;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: var(--transition-fast);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    z-index: 20;
+    border: 1px solid rgba(255,255,255,0.1);
+}
+
+.map-pin:hover .pin-label-popover {
+    opacity: 1;
+    bottom: 28px;
+}
+
+/* Badge styles */
+.badge-status {
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.badge-status.normal { background: rgba(34, 197, 94, 0.12); color: var(--success); }
+.badge-status.warning { background: rgba(234, 88, 12, 0.12); color: var(--warning); }
+.badge-status.critical { background: rgba(220, 38, 38, 0.12); color: var(--danger); }
+.badge-status.maintenance { background: rgba(139, 92, 246, 0.12); color: var(--accent-purple); }
+
+/* Avatar items */
+.avatar-list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    transition: var(--transition-fast);
+}
+
+.avatar-list-item:hover {
+    background: var(--surface-hover);
+    border-color: var(--border-hover);
+}
+
+/* Responsive grid layouts */
+@media (max-width: 1200px) {
+    .kpi-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+</style>
+
+<div style="display: flex; flex-direction: column; gap: 24px; margin-top: -8px;">
+    <!-- Top Greeting Banner & Weather -->
+    <div style="display: flex; justify-content: space-between; align-items: center; background: #ffffff; padding: 20px 24px; border-radius: var(--border-radius-lg); border: 1px solid var(--border); box-shadow: var(--shadow-sm); flex-wrap: wrap; gap: 20px;">
+        <div style="display: flex; flex-direction: column; gap: 4px;">
+            <h1 style="font-size: 24px; font-weight: 800; color: var(--text-primary); letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; margin: 0;">
+                Good Morning, Plant Manager 👋
+            </h1>
+            <p style="font-size: 13px; color: var(--text-secondary); margin: 0;">Here's what's happening in your plant today.</p>
+        </div>
+        
+        <!-- Live Clock & Weather Widget -->
+        <div style="display: flex; align-items: center; gap: 32px; flex-wrap: wrap;">
+            <!-- Live Clock -->
+            <div style="text-align: right;">
+                <div id="live-date" style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Saturday, 17 May 2025</div>
+                <div id="live-time" style="font-size: 24px; font-weight: 800; color: var(--text-primary); margin-top: 2px;">10:24 AM</div>
+            </div>
+            
+            <div style="width: 1px; height: 32px; background: var(--border);"></div>
+            
+            <!-- Weather panel -->
+            <div style="display: flex; align-items: center; gap: 12px; cursor: pointer;" onclick="alert('Weather telemetry status: Bhubaneswar, IN. Sun index normal.')">
+                <i data-lucide="sun" style="width: 28px; height: 28px; color: var(--warning); fill: rgba(234, 88, 12, 0.15);"></i>
+                <div>
+                    <div style="font-size: 16px; font-weight: 800; color: var(--text-primary);">32°C</div>
+                    <div style="font-size: 11px; color: var(--text-secondary); font-weight: 500;">Bhubaneswar, IN <i data-lucide="chevron-right" style="width: 10px; height: 10px; display: inline-block; vertical-align: middle;"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6 KPI Cards Row -->
+    <div class="kpi-grid">
+        <!-- Card 1: AI Risk Score -->
+        <div class="kpi-card-new">
+            <div class="kpi-card-hdr">
+                <span class="kpi-card-lbl">AI Risk Score</span>
+                <i data-lucide="alert-triangle" style="width: 16px; height: 16px; color: var(--accent-orange);"></i>
+            </div>
+            <div class="kpi-card-val" style="color: var(--accent-orange);">72<span style="font-size: 14px; font-weight: 500; color: var(--text-muted);">/100</span></div>
+            <span class="kpi-card-desc" style="color: var(--accent-orange);">High Risk</span>
+            <!-- Sparkline -->
+            <svg class="kpi-sparkline" viewBox="0 0 100 30" preserveAspectRatio="none">
+                <path d="M 0,25 Q 15,20 30,22 T 60,12 T 90,5 T 100,2" fill="none" stroke="var(--accent-orange)" stroke-width="2" stroke-linecap="round"></path>
+            </svg>
+        </div>
+
+        <!-- Card 2: Active Alerts -->
+        <div class="kpi-card-new" onclick="location.href='/alerts/'" style="cursor: pointer;">
+            <div class="kpi-card-hdr">
+                <span class="kpi-card-lbl">Active Alerts</span>
+                <i data-lucide="shield-alert" style="width: 16px; height: 16px; color: var(--danger);"></i>
+            </div>
+            <div class="kpi-card-val" style="color: var(--danger);">07</div>
+            <span class="kpi-card-desc" style="color: var(--danger);">3 Critical</span>
+            <!-- Sparkline -->
+            <svg class="kpi-sparkline" viewBox="0 0 100 30" preserveAspectRatio="none">
+                <path d="M 0,10 Q 20,24 40,8 T 75,22 T 100,5" fill="none" stroke="var(--danger)" stroke-width="2" stroke-linecap="round"></path>
+            </svg>
+        </div>
+
+        <!-- Card 3: Systems Online -->
+        <div class="kpi-card-new">
+            <div class="kpi-card-hdr">
+                <span class="kpi-card-lbl">Systems Online</span>
+                <i data-lucide="check-circle" style="width: 16px; height: 16px; color: var(--success);"></i>
+            </div>
+            <div class="kpi-card-val" style="color: var(--text-primary);">327<span style="font-size: 14px; font-weight: 500; color: var(--text-muted);">/348</span></div>
+            <span class="kpi-card-desc" style="color: var(--success);">94% Operational</span>
+            <!-- Sparkline -->
+            <svg class="kpi-sparkline" viewBox="0 0 100 30" preserveAspectRatio="none">
+                <path d="M 0,18 Q 30,19 60,18 T 100,18" fill="none" stroke="var(--success)" stroke-width="2" stroke-linecap="round"></path>
+            </svg>
+        </div>
+
+        <!-- Card 4: Active Workers -->
+        <div class="kpi-card-new" onclick="location.href='/workers/'" style="cursor: pointer;">
+            <div class="kpi-card-hdr">
+                <span class="kpi-card-lbl">Active Workers</span>
+                <i data-lucide="users" style="width: 16px; height: 16px; color: var(--accent-purple);"></i>
+            </div>
+            <div class="kpi-card-val" style="color: var(--text-primary);">243</div>
+            <span class="kpi-card-desc" style="color: var(--warning);">12 in High Risk Zones</span>
+            <!-- Sparkline -->
+            <svg class="kpi-sparkline" viewBox="0 0 100 30" preserveAspectRatio="none">
+                <path d="M 0,22 Q 25,18 50,24 T 80,10 T 100,5" fill="none" stroke="var(--accent-purple)" stroke-width="2" stroke-linecap="round"></path>
+            </svg>
+        </div>
+
+        <!-- Card 5: Active Permits -->
+        <div class="kpi-card-new" onclick="location.href='/permits/'" style="cursor: pointer;">
+            <div class="kpi-card-hdr">
+                <span class="kpi-card-lbl">Active Permits</span>
+                <i data-lucide="file-text" style="width: 16px; height: 16px; color: #eab308;"></i>
+            </div>
+            <div class="kpi-card-val" style="color: var(--text-primary);">18</div>
+            <span class="kpi-card-desc" style="color: #eab308;">2 Expiring Soon</span>
+            <!-- Sparkline -->
+            <svg class="kpi-sparkline" viewBox="0 0 100 30" preserveAspectRatio="none">
+                <path d="M 0,15 Q 30,12 60,20 T 100,14" fill="none" stroke="#eab308" stroke-width="2" stroke-linecap="round"></path>
+            </svg>
+        </div>
+
+        <!-- Card 6: Plant Health -->
+        <div class="kpi-card-new">
+            <div class="kpi-card-hdr">
+                <span class="kpi-card-lbl">Plant Health</span>
+                <i data-lucide="heart" style="width: 16px; height: 16px; color: var(--success);"></i>
+            </div>
+            <div class="kpi-card-val" style="color: var(--text-primary);">89%</div>
+            <span class="kpi-card-desc" style="color: var(--success);">Good</span>
+            <!-- Sparkline -->
+            <svg class="kpi-sparkline" viewBox="0 0 100 30" preserveAspectRatio="none">
+                <path d="M 0,22 Q 20,24 45,15 T 80,8 T 100,2" fill="none" stroke="var(--success)" stroke-width="2" stroke-linecap="round"></path>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Middle Content Grid -->
+    <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 24px; align-items: stretch;">
+        <!-- Live Plant Overview Map -->
+        <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <h2 style="font-size: 15px; font-weight: 700; margin: 0; color: var(--text-primary);">Live Plant Overview</h2>
+                <a href="/digital-twin/" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px; gap: 6px;">
+                    <span>Go to Digital Twin</span>
+                    <i data-lucide="edit-3" style="width: 12px; height: 12px;"></i>
+                </a>
+            </div>
+
+            <!-- Blueprint Map Frame -->
+            <div class="map-container" style="height: 280px; position: relative;">
+                <img src="/static/images/factory_blueprint.png" alt="Factory Map" style="width: 100%; height: 100%; object-fit: cover; opacity: 0.95;">
+                
+                <!-- Zone A Pin -->
+                <div class="map-pin" style="top: 70%; left: 20%; color: var(--success);" onclick="alert('Zone A Details:\nAdmin Building & Parking\nStatus: Normal\nPersonnel: 12')">
+                    <i data-lucide="map-pin" style="width: 18px; height: 18px; fill: currentColor;"></i>
+                    <div class="pin-label-popover">Zone A: Normal</div>
+                </div>
+
+                <!-- Zone B Pin -->
+                <div class="map-pin" style="top: 25%; left: 21%; color: var(--success);" onclick="alert('Zone B Details:\nTurbine Hall\nStatus: Normal\nPersonnel: 8')">
+                    <i data-lucide="map-pin" style="width: 18px; height: 18px; fill: currentColor;"></i>
+                    <div class="pin-label-popover">Zone B: Normal</div>
+                </div>
+
+                <!-- Zone C Pin -->
+                <div class="map-pin" style="top: 25%; left: 35%; color: var(--danger);" onclick="alert('Zone C WARNING:\nBoiler House\nStatus: Gas Leak Alert\nPersonnel: 3')">
+                    <i data-lucide="map-pin" style="width: 18px; height: 18px; fill: currentColor;"></i>
+                    <div class="pin-label-popover" style="background: var(--danger);">Zone C: Critical</div>
+                </div>
+
+                <!-- Zone D Pin -->
+                <div class="map-pin" style="top: 68%; left: 40%; color: var(--success);" onclick="alert('Zone D Details:\nWarehouse & Logistics\nStatus: Normal\nPersonnel: 7')">
+                    <i data-lucide="map-pin" style="width: 18px; height: 18px; fill: currentColor;"></i>
+                    <div class="pin-label-popover">Zone D: Normal</div>
+                </div>
+
+                <!-- Zone E Pin -->
+                <div class="map-pin" style="top: 70%; left: 85%; color: var(--warning);" onclick="alert('Zone E Details:\nUtility Area & Substations\nStatus: Maintenance Operations\nPersonnel: 2')">
+                    <i data-lucide="map-pin" style="width: 18px; height: 18px; fill: currentColor;"></i>
+                    <div class="pin-label-popover" style="background: var(--warning);">Zone E: Warning</div>
+                </div>
+            </div>
+
+            <!-- Blueprint Footer Details -->
+            <div style="display: flex; justify-content: space-between; border-top: 1px solid var(--border); padding-top: 14px; margin-top: 16px; font-size: 12px; font-weight: 500;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span style="color: var(--text-secondary);">Zone A</span>
+                    <span class="badge-status normal">Normal</span>
+                    <strong style="color: var(--text-primary);">12</strong>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span style="color: var(--text-secondary);">Zone B</span>
+                    <span class="badge-status normal">Normal</span>
+                    <strong style="color: var(--text-primary);">08</strong>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span style="color: var(--text-secondary);">Zone C</span>
+                    <span class="badge-status critical">High Risk</span>
+                    <strong style="color: var(--text-primary);">03</strong>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span style="color: var(--text-secondary);">Zone D</span>
+                    <span class="badge-status normal">Normal</span>
+                    <strong style="color: var(--text-primary);">07</strong>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span style="color: var(--text-secondary);">Zone E</span>
+                    <span class="badge-status maintenance">Maintenance</span>
+                    <strong style="color: var(--text-primary);">02</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- Critical Alerts Panel -->
+        <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; padding: 20px;">
+            <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                    <h2 style="font-size: 15px; font-weight: 700; margin: 0; color: var(--text-primary);">Critical Alerts</h2>
+                    <a href="/alerts/" style="font-size: 11px; font-weight: 700; text-decoration: none; color: var(--primary);">View All</a>
+                </div>
+                
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <!-- Item 1 -->
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; font-size: 12px; padding-bottom: 8px; border-bottom: 1px solid rgba(0,0,0,0.03);">
+                        <div>
+                            <strong style="color: var(--text-primary); display:block;">Gas Leak Detected</strong>
+                            <span style="color: var(--text-secondary); font-size:11px;">Boiler House - Zone C</span>
+                        </div>
+                        <div style="text-align: right;">
+                            <span class="badge-status critical" style="display: inline-block; margin-bottom: 4px;">Critical</span>
+                            <div style="color: var(--text-muted); font-size: 10px;">10:24 AM</div>
+                        </div>
+                    </div>
+
+                    <!-- Item 2 -->
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; font-size: 12px; padding-bottom: 8px; border-bottom: 1px solid rgba(0,0,0,0.03);">
+                        <div>
+                            <strong style="color: var(--text-primary); display:block;">High Temp. Anomaly</strong>
+                            <span style="color: var(--text-secondary); font-size:11px;">Turbine Area - Zone B</span>
+                        </div>
+                        <div style="text-align: right;">
+                            <span class="badge-status warning" style="display: inline-block; margin-bottom: 4px;">High</span>
+                            <div style="color: var(--text-muted); font-size: 10px;">10:18 AM</div>
+                        </div>
+                    </div>
+
+                    <!-- Item 3 -->
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; font-size: 12px; padding-bottom: 8px; border-bottom: 1px solid rgba(0,0,0,0.03);">
+                        <div>
+                            <strong style="color: var(--text-primary); display:block;">Smoke Detected</strong>
+                            <span style="color: var(--text-secondary); font-size:11px;">Warehouse - Zone D</span>
+                        </div>
+                        <div style="text-align: right;">
+                            <span class="badge-status warning" style="display: inline-block; margin-bottom: 4px;">High</span>
+                            <div style="color: var(--text-muted); font-size: 10px;">10:15 AM</div>
+                        </div>
+                    </div>
+
+                    <!-- Item 4 -->
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; font-size: 12px; padding-bottom: 8px; border-bottom: 1px solid rgba(0,0,0,0.03);">
+                        <div>
+                            <strong style="color: var(--text-primary); display:block;">No Helmet Violation</strong>
+                            <span style="color: var(--text-secondary); font-size:11px;">Assembly Line - Zone A</span>
+                        </div>
+                        <div style="text-align: right;">
+                            <span class="badge-status warning" style="display: inline-block; margin-bottom: 4px; background: rgba(234, 179, 8, 0.12); color: #ca8a04;">Medium</span>
+                            <div style="color: var(--text-muted); font-size: 10px;">10:10 AM</div>
+                        </div>
+                    </div>
+
+                    <!-- Item 5 -->
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; font-size: 12px;">
+                        <div>
+                            <strong style="color: var(--text-primary); display:block;">Permit Expiring Soon</strong>
+                            <span style="color: var(--text-secondary); font-size:11px;">Hot Work Permit - Zone C</span>
+                        </div>
+                        <div style="text-align: right;">
+                            <span class="badge-status normal" style="background: rgba(37, 99, 235, 0.12); color: var(--primary); display: inline-block; margin-bottom: 4px;">Info</span>
+                            <div style="color: var(--text-muted); font-size: 10px;">10:05 AM</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Insight Summary -->
+        <div class="card" style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.05) 0%, rgba(37, 99, 235, 0.03) 100%); border: 1px solid rgba(99, 102, 241, 0.15); display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <i data-lucide="sparkles" style="color: var(--primary); width: 18px; height: 18px;"></i>
+                        <h2 style="font-size: 15px; font-weight: 700; margin: 0; color: var(--text-primary);">AI Insight Summary</h2>
+                    </div>
+                    <i data-lucide="more-vertical" style="width: 14px; height: 14px; color: var(--text-muted); cursor: pointer;"></i>
+                </div>
+                
+                <p style="font-size: 12px; line-height: 1.5; color: var(--text-secondary); margin-bottom: 16px;">
+                    At <strong style="color: var(--text-primary);">10:24 AM</strong>, a <span style="color: var(--danger); font-weight: 700;">gas leak</span> was detected in <strong style="color: var(--text-primary);">Boiler House - Zone C</strong>. Combined with active hot work permits and wind direction, the <span style="color: var(--danger); font-weight: 700;">risk of explosion is high</span>. Immediate action is recommended.
+                </p>
+
+                <!-- Top Recommendations -->
+                <div style="border-top: 1px solid rgba(99,102,241,0.1); padding-top: 14px;">
+                    <h3 style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-primary); margin-bottom: 8px;">Top Recommendations</h3>
+                    <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; font-size: 11px;">
+                        <li style="display: flex; gap: 8px; color: var(--text-secondary);">
+                            <span style="color: var(--primary); font-weight: 700; width: 14px; height: 14px; border-radius: 50%; background: rgba(37,99,235,0.08); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">1</span>
+                            <span>Evacuate area within 50m radius</span>
+                        </li>
+                        <li style="display: flex; gap: 8px; color: var(--text-secondary);">
+                            <span style="color: var(--primary); font-weight: 700; width: 14px; height: 14px; border-radius: 50%; background: rgba(37,99,235,0.08); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">2</span>
+                            <span>Pause hot work activities</span>
+                        </li>
+                        <li style="display: flex; gap: 8px; color: var(--text-secondary);">
+                            <span style="color: var(--primary); font-weight: 700; width: 14px; height: 14px; border-radius: 50%; background: rgba(37,99,235,0.08); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">3</span>
+                            <span>Inspect gas line and valves</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <a href="/ai-assistant/" class="btn btn-primary" style="width: 100%; font-size: 12px; padding: 10px; margin-top: 16px; justify-content: center; gap: 8px; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2);">
+                <span>View Full Analysis</span>
+                <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Bottom Content Grid (Charts, High Risk Workers, Health gauge) -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 24px; align-items: stretch;">
+        <!-- Risk Trend Chart -->
+        <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <h2 style="font-size: 14px; font-weight: 700; margin-bottom: 12px; color: var(--text-primary);">Risk Trend <span style="font-weight:500; color:var(--text-muted); font-size: 11px;">(Last 7 Days)</span></h2>
+            <div style="height: 180px; width: 100%; position: relative;">
+                <canvas id="riskTrendChart" style="width: 100%; height: 100%;"></canvas>
+            </div>
+        </div>
+
+        <!-- Risk by Zone Chart -->
+        <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <h2 style="font-size: 14px; font-weight: 700; margin-bottom: 12px; color: var(--text-primary);">Risk by Zone</h2>
+            <div style="height: 180px; display: flex; align-items: center; justify-content: space-between;">
+                <div style="width: 55%; height: 100%; position: relative;">
+                    <canvas id="riskZoneChart" style="width: 100%; height: 100%;"></canvas>
+                </div>
+                <!-- Customized Legend -->
+                <div style="display: flex; flex-direction: column; gap: 6px; font-size: 11px; font-weight: 500; width: 40%; padding-left: 8px;">
+                    <div style="display:flex; align-items:center; gap:6px;"><span style="width:8px; height:8px; border-radius:50%; background:#ef4444; display:block;"></span><span style="color:var(--text-secondary)">Zone C: 45%</span></div>
+                    <div style="display:flex; align-items:center; gap:6px;"><span style="width:8px; height:8px; border-radius:50%; background:#f97316; display:block;"></span><span style="color:var(--text-secondary)">Zone B: 25%</span></div>
+                    <div style="display:flex; align-items:center; gap:6px;"><span style="width:8px; height:8px; border-radius:50%; background:#eab308; display:block;"></span><span style="color:var(--text-secondary)">Zone D: 15%</span></div>
+                    <div style="display:flex; align-items:center; gap:6px;"><span style="width:8px; height:8px; border-radius:50%; background:#2563eb; display:block;"></span><span style="color:var(--text-secondary)">Zone A: 10%</span></div>
+                    <div style="display:flex; align-items:center; gap:6px;"><span style="width:8px; height:8px; border-radius:50%; background:#94a3b8; display:block;"></span><span style="color:var(--text-secondary)">Zone E: 5%</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Workers in High Risk Zones -->
+        <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                    <h2 style="font-size: 14px; font-weight: 700; margin: 0; color: var(--text-primary);">Active Workers in Risk Zones</h2>
+                    <a href="/workers/" style="font-size: 11px; font-weight: 700; text-decoration: none; color: var(--primary);">View All</a>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <!-- Worker 1 -->
+                    <div class="avatar-list-item">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <div style="width: 28px; height: 28px; border-radius: 50%; background: #fee2e2; color: #ef4444; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700;">RK</div>
+                            <div>
+                                <strong style="font-size: 12px; color: var(--text-primary); display:block;">Ramesh Kumar</strong>
+                                <span style="font-size: 10px; color: var(--text-secondary);">Boiler House - Zone C</span>
+                            </div>
+                        </div>
+                        <div style="text-align: right;">
+                            <span style="font-size: 9px; font-weight: 700; color: var(--danger); background: rgba(220,38,38,0.1); padding: 2px 4px; border-radius: 4px;">High Risk</span>
+                            <span style="font-size: 9px; color: var(--text-muted); display:block; margin-top:2px;">10:24 AM</span>
+                        </div>
+                    </div>
+
+                    <!-- Worker 2 -->
+                    <div class="avatar-list-item">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <div style="width: 28px; height: 28px; border-radius: 50%; background: #fee2e2; color: #ef4444; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700;">SR</div>
+                            <div>
+                                <strong style="font-size: 12px; color: var(--text-primary); display:block;">Sanjay Rout</strong>
+                                <span style="font-size: 10px; color: var(--text-secondary);">Turbine Area - Zone B</span>
+                            </div>
+                        </div>
+                        <div style="text-align: right;">
+                            <span style="font-size: 9px; font-weight: 700; color: var(--danger); background: rgba(220,38,38,0.1); padding: 2px 4px; border-radius: 4px;">High Risk</span>
+                            <span style="font-size: 9px; color: var(--text-muted); display:block; margin-top:2px;">10:21 AM</span>
+                        </div>
+                    </div>
+
+                    <!-- Worker 3 -->
+                    <div class="avatar-list-item">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <div style="width: 28px; height: 28px; border-radius: 50%; background: #fee2e2; color: #ef4444; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700;">AD</div>
+                            <div>
+                                <strong style="font-size: 12px; color: var(--text-primary); display:block;">Amit Das</strong>
+                                <span style="font-size: 10px; color: var(--text-secondary);">Chemical Area - Zone C</span>
+                            </div>
+                        </div>
+                        <div style="text-align: right;">
+                            <span style="font-size: 9px; font-weight: 700; color: var(--danger); background: rgba(220,38,38,0.1); padding: 2px 4px; border-radius: 4px;">High Risk</span>
+                            <span style="font-size: 9px; color: var(--text-muted); display:block; margin-top:2px;">10:20 AM</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <a href="#" style="font-size: 11px; font-weight: 700; text-decoration: none; color: var(--primary); display: block; margin-top: 10px; text-align: center;" onclick="toggleWorkersModal()">+ 9 more workers</a>
+        </div>
+
+        <!-- System Health Overview Gauge -->
+        <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; padding: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <h2 style="font-size: 14px; font-weight: 700; margin: 0; color: var(--text-primary);">System Health</h2>
+                <a href="/maintenance/" style="font-size: 11px; font-weight: 700; text-decoration: none; color: var(--primary);">View All</a>
+            </div>
+
+            <!-- Semi-circle SVG Gauge -->
+            <div style="display: flex; justify-content: center; align-items: center; position: relative; height: 110px; margin-top: 10px;">
+                <svg width="180" height="100" viewBox="0 0 100 60">
+                    <defs>
+                        <linearGradient id="gauge-gradient" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%" stop-color="#22c55e"></stop>
+                            <stop offset="70%" stop-color="#eab308"></stop>
+                            <stop offset="100%" stop-color="#ef4444"></stop>
+                        </linearGradient>
+                    </defs>
+                    <!-- Background arc -->
+                    <path d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke="#e2e8f0" stroke-width="8" stroke-linecap="round"></path>
+                    <!-- Active arc (glowing green/orange) -->
+                    <!-- 89% represents roughly 160 degrees of rotation starting from left -->
+                    <path d="M 10 50 A 40 40 0 0 1 83 25" fill="none" stroke="url(#gauge-gradient)" stroke-width="8" stroke-linecap="round" stroke-dasharray="125" stroke-dashoffset="0"></path>
+                </svg>
+                <!-- Central Text -->
+                <div style="position: absolute; bottom: 8px; display: flex; flex-direction: column; align-items: center;">
+                    <span style="font-size: 26px; font-weight: 800; color: var(--text-primary); line-height: 1;">89%</span>
+                    <span style="font-size: 10px; color: var(--text-secondary); font-weight: 600; margin-top: 2px;">Overall Health</span>
+                </div>
+            </div>
+
+            <!-- Breakdown list -->
+            <div style="display: flex; justify-content: space-between; border-top: 1px solid var(--border); padding-top: 12px; font-size: 11px; font-weight: 600; margin-top: 12px;">
+                <div style="display:flex; align-items:center; gap:4px;">
+                    <span style="width:8px; height:8px; border-radius:50%; background:var(--success); display:block;"></span>
+                    <span style="color:var(--text-secondary)">282 Normal</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:4px;">
+                    <span style="width:8px; height:8px; border-radius:50%; background:var(--warning); display:block;"></span>
+                    <span style="color:var(--text-secondary)">45 Warning</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:4px;">
+                    <span style="width:8px; height:8px; border-radius:50%; background:var(--danger); display:block;"></span>
+                    <span style="color:var(--text-secondary)">21 Critical</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Workers Modal Overlay -->
+<div id="workers-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(4px); z-index: 10000; align-items: center; justify-content: center;">
+    <div class="card" style="width: 440px; max-height: 80vh; display: flex; flex-direction: column; padding: 24px; box-shadow: var(--shadow-md);">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px;">
+            <h3 style="font-size: 16px; font-weight: 700; margin: 0; color: var(--text-primary);">Personnel in High Risk Zones</h3>
+            <i data-lucide="x" style="width: 18px; height: 18px; color: var(--text-secondary); cursor: pointer;" onclick="toggleWorkersModal()"></i>
+        </div>
+        
+        <div style="display: flex; flex-direction: column; gap: 10px; overflow-y: auto; flex-grow: 1; padding-right: 4px;">
+            <div class="avatar-list-item"><strong>Ramesh Kumar</strong><span>Boiler House - Zone C</span><span class="badge-status critical">High Risk</span></div>
+            <div class="avatar-list-item"><strong>Sanjay Rout</strong><span>Turbine Area - Zone B</span><span class="badge-status critical">High Risk</span></div>
+            <div class="avatar-list-item"><strong>Amit Das</strong><span>Chemical Area - Zone C</span><span class="badge-status critical">High Risk</span></div>
+            <div class="avatar-list-item"><strong>Rajesh Mohanty</strong><span>Boiler House - Zone C</span><span class="badge-status critical">High Risk</span></div>
+            <div class="avatar-list-item"><strong>Banty Kumar</strong><span>Reactor - Zone C</span><span class="badge-status critical">High Risk</span></div>
+            <div class="avatar-list-item"><strong>John Doe</strong><span>Turbine Area - Zone B</span><span class="badge-status warning">Warning</span></div>
+            <div class="avatar-list-item"><strong>Jane Smith</strong><span>Electrical Vault - Zone E</span><span class="badge-status warning">Warning</span></div>
+            <div class="avatar-list-item"><strong>Vijay Sharma</strong><span>Turbine Hall - Zone B</span><span class="badge-status normal">Normal</span></div>
+            <div class="avatar-list-item"><strong>Anjali Rao</strong><span>Assembly Line - Zone A</span><span class="badge-status normal">Normal</span></div>
+        </div>
+        
+        <div style="margin-top: 20px; text-align: right;">
+            <button class="btn btn-secondary" onclick="toggleWorkersModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Live Clock functionality
+    function updateClock() {
+        const dateEl = document.getElementById('live-date');
+        const timeEl = document.getElementById('live-time');
+        if (!dateEl || !timeEl) return;
+
+        const now = new Date();
+        
+        // Date formatting (Saturday, 17 May 2025 style)
+        const optionsDate = { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' };
+        dateEl.textContent = now.toLocaleDateString('en-US', optionsDate);
+        
+        // Time formatting (10:24 AM style)
+        const optionsTime = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true };
+        timeEl.textContent = now.toLocaleTimeString('en-US', optionsTime);
+    }
+    
+    // Initial calls
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Toggle Workers Modal
+    function toggleWorkersModal() {
+        const modal = document.getElementById('workers-modal');
+        if (modal.style.display === 'none' || modal.style.display === '') {
+            modal.style.display = 'flex';
+        } else {
+            modal.style.display = 'none';
+        }
+    }
+
+    // Chart.js Implementations
+    document.addEventListener('DOMContentLoaded', () => {
+        // 1. Risk Trend Chart
+        const trendCtx = document.getElementById('riskTrendChart').getContext('2d');
+        new Chart(trendCtx, {
+            type: 'line',
+            data: {
+                labels: ['11 May', '12 May', '13 May', '14 May', '15 May', '16 May', '17 May'],
+                datasets: [{
+                    label: 'Risk Score',
+                    data: [22, 42, 33, 48, 41, 62, 72],
+                    borderColor: '#f97316',
+                    backgroundColor: 'rgba(249, 115, 22, 0.08)',
+                    borderWidth: 2.5,
+                    fill: true,
+                    tension: 0.35,
+                    pointBackgroundColor: '#f97316',
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 2,
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { font: { size: 9, family: 'Inter' }, color: '#94a3b8' }
+                    },
+                    y: {
+                        min: 0,
+                        max: 100,
+                        ticks: { stepSize: 25, font: { size: 9, family: 'Inter' }, color: '#94a3b8' },
+                        grid: { color: 'rgba(0,0,0,0.03)' }
+                    }
+                }
+            }
+        });
+
+        // 2. Risk by Zone Doughnut Chart
+        const zoneCtx = document.getElementById('riskZoneChart').getContext('2d');
+        new Chart(zoneCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Zone C', 'Zone B', 'Zone D', 'Zone A', 'Zone E'],
+                datasets: [{
+                    data: [45, 25, 15, 10, 5],
+                    backgroundColor: ['#ef4444', '#f97316', '#eab308', '#2563eb', '#94a3b8'],
+                    borderWidth: 2,
+                    borderColor: '#ffffff',
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                cutout: '72%'
+            }
+        });
+    });
+</script>
+{% endblock %}

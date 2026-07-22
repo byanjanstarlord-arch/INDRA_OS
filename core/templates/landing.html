@@ -1,0 +1,525 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INDRA OS | AI-Powered Industrial Intelligence Platform</title>
+    <meta name="description" content="INDRA OS connects people, assets and operations on a single intelligent platform to predict risks, prevent incidents and protect what matters most.">
+
+    <!-- Google Fonts (Outfit) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="{% static 'css/landing.css' %}">
+
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="landing-body">
+
+    <!-- ========================================
+         SECTION 1: FLOATING GLASS NAVBAR
+         ======================================== -->
+    <nav class="landing-nav" id="landing-nav">
+        <div class="nav-inner">
+            <a href="/" class="nav-logo">
+                <img src="{% static 'images/logo.png' %}" alt="INDRA OS">
+            </a>
+
+            <ul class="nav-links" id="nav-links">
+                <li><a href="#features" class="nav-link">Platform</a></li>
+                <li><a href="#showcase" class="nav-link">Solutions</a></li>
+                <li><a href="#" class="nav-link">Industries</a></li>
+                <li><a href="#" class="nav-link">Technology</a></li>
+                <li><a href="#" class="nav-link">Resources</a></li>
+            </ul>
+
+            <div class="nav-actions">
+                <a class="btn-nav-ghost" onclick="alert('INDRA OS Product Overview Video is loading...')">
+                    <i data-lucide="play-circle" style="width: 16px; height: 16px;"></i>
+                    <span>Watch Demo</span>
+                </a>
+                <a href="/accounts/login/" class="btn-nav-primary" id="nav-cta">
+                    <span>Get Started</span>
+                    <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
+                </a>
+            </div>
+
+            <button class="nav-hamburger" id="nav-hamburger" aria-label="Toggle menu">
+                <i data-lucide="menu" style="width: 22px; height: 22px;"></i>
+            </button>
+        </div>
+    </nav>
+
+
+    <!-- ========================================
+         SECTION 2: CINEMATIC HERO
+         ======================================== -->
+    <section class="hero-section" id="hero">
+        <!-- Three.js 3D Canvas Background -->
+        <div class="hero-canvas-bg" id="hero-3d-canvas"></div>
+
+        <!-- Floating Glass Data Widgets -->
+        <div class="hero-widgets-container">
+            <!-- Risk Score Widget -->
+            <div class="floating-widget widget-risk">
+                <div class="widget-header">
+                    <i data-lucide="alert-triangle" class="risk-color" style="width: 14px; height: 14px;"></i>
+                    <span class="widget-tag risk-color">High Risk Alert</span>
+                </div>
+                <div class="widget-title">Boiler House - Zone C</div>
+                <div class="widget-subtitle">Risk Score</div>
+                <div class="widget-value risk-color">92%</div>
+                <div class="widget-time">10:24 AM</div>
+                <svg class="widget-chart" viewBox="0 0 100 30" preserveAspectRatio="none">
+                    <path d="M 0,25 Q 15,20 30,22 T 60,12 T 90,5 T 100,2" fill="none" stroke="#f97316" stroke-width="2.5" stroke-linecap="round"></path>
+                </svg>
+            </div>
+
+            <!-- Air Quality Widget -->
+            <div class="floating-widget widget-air">
+                <div class="widget-header">
+                    <i data-lucide="wind" class="air-color" style="width: 14px; height: 14px;"></i>
+                    <span class="widget-tag air-color">Air Quality</span>
+                </div>
+                <div class="widget-title">Smoke Detected</div>
+                <div class="widget-subtitle">Turbine Area - Zone B</div>
+                <div class="widget-time">10:23 AM</div>
+                <svg class="widget-chart" viewBox="0 0 100 30" preserveAspectRatio="none">
+                    <path d="M 0,15 Q 20,8 40,24 T 80,10 T 100,5" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round"></path>
+                </svg>
+            </div>
+
+            <!-- Worker Safety Widget -->
+            <div class="floating-widget widget-worker">
+                <div class="widget-header">
+                    <i data-lucide="user-check" class="worker-color" style="width: 14px; height: 14px;"></i>
+                    <span class="widget-tag worker-color">Worker Safety</span>
+                </div>
+                <div class="widget-title">All Clear</div>
+                <div class="widget-subtitle">Assembly Line - Zone A</div>
+                <div class="widget-time">10:20 AM</div>
+                <svg class="widget-chart" viewBox="0 0 100 30" preserveAspectRatio="none">
+                    <path d="M 0,18 Q 30,19 60,18 T 100,18" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round"></path>
+                </svg>
+            </div>
+
+            <!-- Permit Status Widget -->
+            <div class="floating-widget widget-permit">
+                <div class="widget-header">
+                    <i data-lucide="file-text" class="permit-color" style="width: 14px; height: 14px;"></i>
+                    <span class="widget-tag permit-color">Permit Status</span>
+                </div>
+                <div class="widget-title">Hot Work Permit</div>
+                <span class="permit-badge">● Active</span>
+                <div class="widget-time" style="margin-top: 6px;">10:21 AM</div>
+            </div>
+        </div>
+
+        <!-- Hero Content -->
+        <div class="hero-content-wrapper">
+            <div class="hero-badge">
+                <span class="badge-dot"></span>
+                AI-Powered Industrial Intelligence
+            </div>
+
+            <h1 class="hero-headline">
+                Intelligence That Prevents.<br>
+                <span class="gradient-text">Safety That Lasts.</span>
+            </h1>
+
+            <p class="hero-subtext">
+                INDRA OS connects people, assets and operations on a single intelligent platform to predict risks, prevent incidents and protect what matters most.
+            </p>
+
+            <div class="hero-ctas">
+                <a href="/dashboard/" class="btn-hero-primary" id="hero-explore-btn">
+                    <span>Explore Platform</span>
+                    <i data-lucide="arrow-right" style="width: 18px; height: 18px;"></i>
+                </a>
+                <a class="btn-hero-secondary" onclick="alert('Simulating how it works: connecting to live IoT sensors...')">
+                    <i data-lucide="play-circle" style="width: 22px; height: 22px;"></i>
+                    <span>See How It Works</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ========================================
+         SECTION 3: INFINITE MARQUEE
+         ======================================== -->
+    <section class="marquee-section" id="marquee">
+        <div class="marquee-label">Trusted by Industry Leaders Worldwide</div>
+        <div class="marquee-track" aria-hidden="true">
+            <span class="marquee-item"><i data-lucide="factory" style="width:20px;height:20px;"></i> Tata Steel</span>
+            <span class="marquee-divider">●</span>
+            <span class="marquee-item"><i data-lucide="flame" style="width:20px;height:20px;"></i> Reliance Industries</span>
+            <span class="marquee-divider">●</span>
+            <span class="marquee-item"><i data-lucide="zap" style="width:20px;height:20px;"></i> Adani Power</span>
+            <span class="marquee-divider">●</span>
+            <span class="marquee-item"><i data-lucide="hard-hat" style="width:20px;height:20px;"></i> L&T Engineering</span>
+            <span class="marquee-divider">●</span>
+            <span class="marquee-item"><i data-lucide="building-2" style="width:20px;height:20px;"></i> Vedanta Resources</span>
+            <span class="marquee-divider">●</span>
+            <span class="marquee-item"><i data-lucide="cpu" style="width:20px;height:20px;"></i> Bharat Heavy Electricals</span>
+            <span class="marquee-divider">●</span>
+            <span class="marquee-item"><i data-lucide="shield" style="width:20px;height:20px;"></i> Indian Oil Corp</span>
+            <span class="marquee-divider">●</span>
+            <span class="marquee-item"><i data-lucide="gauge" style="width:20px;height:20px;"></i> JSW Steel</span>
+            <span class="marquee-divider">●</span>
+            <!-- Duplicate set for seamless loop -->
+            <span class="marquee-item"><i data-lucide="factory" style="width:20px;height:20px;"></i> Tata Steel</span>
+            <span class="marquee-divider">●</span>
+            <span class="marquee-item"><i data-lucide="flame" style="width:20px;height:20px;"></i> Reliance Industries</span>
+            <span class="marquee-divider">●</span>
+            <span class="marquee-item"><i data-lucide="zap" style="width:20px;height:20px;"></i> Adani Power</span>
+            <span class="marquee-divider">●</span>
+            <span class="marquee-item"><i data-lucide="hard-hat" style="width:20px;height:20px;"></i> L&T Engineering</span>
+            <span class="marquee-divider">●</span>
+            <span class="marquee-item"><i data-lucide="building-2" style="width:20px;height:20px;"></i> Vedanta Resources</span>
+            <span class="marquee-divider">●</span>
+            <span class="marquee-item"><i data-lucide="cpu" style="width:20px;height:20px;"></i> Bharat Heavy Electricals</span>
+            <span class="marquee-divider">●</span>
+            <span class="marquee-item"><i data-lucide="shield" style="width:20px;height:20px;"></i> Indian Oil Corp</span>
+            <span class="marquee-divider">●</span>
+            <span class="marquee-item"><i data-lucide="gauge" style="width:20px;height:20px;"></i> JSW Steel</span>
+            <span class="marquee-divider">●</span>
+        </div>
+    </section>
+
+
+    <!-- ========================================
+         SECTION 4: STATS COUNTER
+         ======================================== -->
+    <section class="stats-section section-spacer" id="stats">
+        <div class="container">
+            <div class="stats-wrapper">
+                <button class="stat-play-btn" onclick="alert('Launching system operational demo...')" aria-label="Play demo">
+                    <i data-lucide="play" style="width: 24px; height: 24px; fill: currentColor;"></i>
+                </button>
+                <div class="stat-intro">
+                    <div class="stat-intro-label">Indra OS in Action</div>
+                    <div class="stat-intro-text">See how industries are achieving <strong>Zero-Harm</strong> with AI.</div>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number" data-target="24/7">24/7</div>
+                        <div class="stat-label">Continuous Monitoring</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" data-target="1" data-prefix="< " data-suffix="s">< 1s</div>
+                        <div class="stat-label">Response Time</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" data-target="98.7" data-suffix="%">0%</div>
+                        <div class="stat-label">Risk Detection Accuracy</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" data-target="10000" data-suffix="+">0</div>
+                        <div class="stat-label">Assets Protected</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ========================================
+         SECTION 5: BENTO FEATURES GRID
+         ======================================== -->
+    <section class="features-section" id="features">
+        <div class="container">
+            <div class="features-header">
+                <div class="features-eyebrow">Core Capabilities</div>
+                <h2 class="features-title">Built for Industrial Intelligence</h2>
+                <p class="features-desc">
+                    Four pillars that form the foundation of a safer, smarter industrial operation.
+                </p>
+            </div>
+
+
+            <!-- Card Stack Scroll Container -->
+            <div id="features-scroll-container" class="features-scroll-container">
+                <!-- Card 1: PREDICT -->
+                <div class="features-card-container">
+                    <div class="features-card-motion predict-card" data-index="0">
+                        <div class="card-glow"></div>
+                        <div class="features-card-inner">
+                            <div class="features-card-header-row">
+                                <div class="bento-icon predict-icon">
+                                    <i data-lucide="trending-up" style="width: 28px; height: 28px;"></i>
+                                </div>
+                                <span class="features-card-num">01</span>
+                            </div>
+                            <div class="features-card-body">
+                                <div class="bento-label predict-label">Predictive Analytics</div>
+                                <h3 class="features-card-title">Forecast Risks Before They Materialize</h3>
+                                <p class="features-card-text">
+                                    INDRA OS utilizes custom machine learning models trained on historical and real-time operational data. By continuously analyzing sensor streams, equipment logs, and environmental changes, the platform predicts safety hazards and system anomalies up to 24 hours in advance.
+                                </p>
+                                <a href="#" class="features-card-link predict-link">
+                                    <span>Explore Predictive Models</span>
+                                    <i data-lucide="arrow-right" style="width: 15px; height: 15px;"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: PREVENT -->
+                <div class="features-card-container">
+                    <div class="features-card-motion prevent-card" data-index="1">
+                        <div class="card-glow"></div>
+                        <div class="features-card-inner">
+                            <div class="features-card-header-row">
+                                <div class="bento-icon prevent-icon">
+                                    <i data-lucide="shield-check" style="width: 28px; height: 28px;"></i>
+                                </div>
+                                <span class="features-card-num">02</span>
+                            </div>
+                            <div class="features-card-body">
+                                <div class="bento-label prevent-label">Incident Prevention</div>
+                                <h3 class="features-card-title">Automate Safety Countermeasures</h3>
+                                <p class="features-card-text">
+                                    Prevention is active, not passive. When risks are detected, INDRA OS triggers automated prevention workflows — notifying nearby workers, generating safety permits, updating emergency dashboards, or raising safe-isolation procedures instantly.
+                                </p>
+                                <a href="#" class="features-card-link prevent-link">
+                                    <span>See Incident Prevention</span>
+                                    <i data-lucide="arrow-right" style="width: 15px; height: 15px;"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3: PROTECT -->
+                <div class="features-card-container">
+                    <div class="features-card-motion protect-card" data-index="2">
+                        <div class="card-glow"></div>
+                        <div class="features-card-inner">
+                            <div class="features-card-header-row">
+                                <div class="bento-icon protect-icon">
+                                    <i data-lucide="heart" style="width: 28px; height: 28px;"></i>
+                                </div>
+                                <span class="features-card-num">03</span>
+                            </div>
+                            <div class="features-card-body">
+                                <div class="bento-label protect-label">Operational Protection</div>
+                                <h3 class="features-card-title">Defend Your People & Assets</h3>
+                                <p class="features-card-text">
+                                    Establish comprehensive guardrails across your site. Protect workers in high-risk zones, track asset heat signatures, monitor toxic air levels, and coordinate multi-system safety protocols to maintain an environment of absolute safety.
+                                </p>
+                                <a href="#" class="features-card-link protect-link">
+                                    <span>Learn Protection System</span>
+                                    <i data-lucide="arrow-right" style="width: 15px; height: 15px;"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 4: INTELLIGENCE -->
+                <div class="features-card-container">
+                    <div class="features-card-motion intelligence-card" data-index="3">
+                        <div class="card-glow"></div>
+                        <div class="features-card-inner">
+                            <div class="features-card-header-row">
+                                <div class="bento-icon intelligence-icon">
+                                    <i data-lucide="cpu" style="width: 28px; height: 28px;"></i>
+                                </div>
+                                <span class="features-card-num">04</span>
+                            </div>
+                            <div class="features-card-body">
+                                <div class="bento-label intelligence-label">Cognitive Engine</div>
+                                <h3 class="features-card-title">Cognitive Multi-Agent AI Core</h3>
+                                <p class="features-card-text">
+                                    The brain of INDRA OS. Seamlessly combining computer vision (PPE inspection, line crossing), natural language query processing (conversational SOP lookups), and predictive sensor analytics into a unified, responsive industrial intelligence system.
+                                </p>
+                                <a href="#" class="features-card-link intelligence-link">
+                                    <span>Read About Cognitive AI</span>
+                                    <i data-lucide="arrow-right" style="width: 15px; height: 15px;"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- ========================================
+         SECTION 6: CAPABILITIES SHOWCASE (PINNED)
+         ======================================== -->
+    <section class="showcase-section section-spacer" id="showcase">
+        <div class="container">
+            <div class="showcase-layout">
+                <!-- Left side: Sticky info -->
+                <div class="showcase-sticky">
+                    <div class="showcase-eyebrow">Platform Modules</div>
+                    <h2 class="showcase-title">Everything You Need.<br>One Intelligent Platform.</h2>
+                    <p class="showcase-desc">
+                        INDRA OS integrates monitoring, management, and AI into a unified operating system purpose-built for industrial environments.
+                    </p>
+                    <div class="showcase-indicators">
+                        <span class="showcase-dot active"></span>
+                        <span class="showcase-dot"></span>
+                        <span class="showcase-dot"></span>
+                        <span class="showcase-dot"></span>
+                    </div>
+                </div>
+
+                <!-- Right side: Scrolling cards -->
+                <div class="showcase-cards">
+                    <!-- Digital Twin -->
+                    <div class="showcase-card" id="sc-card-1">
+                        <div class="showcase-card-header">
+                            <div class="showcase-card-icon sc-predict">
+                                <i data-lucide="box" style="width: 22px; height: 22px;"></i>
+                            </div>
+                            <div class="showcase-card-title">Digital Twin</div>
+                        </div>
+                        <p class="showcase-card-text">
+                            Interactive 3D visualization of your entire factory environment with real-time operational data overlays, heatmaps, and live worker tracking.
+                        </p>
+                        <div class="showcase-card-features">
+                            <span class="showcase-feature-tag">3D Visualization</span>
+                            <span class="showcase-feature-tag">Live Data</span>
+                            <span class="showcase-feature-tag">Heatmaps</span>
+                        </div>
+                    </div>
+
+                    <!-- Vision AI -->
+                    <div class="showcase-card" id="sc-card-2">
+                        <div class="showcase-card-header">
+                            <div class="showcase-card-icon sc-prevent">
+                                <i data-lucide="eye" style="width: 22px; height: 22px;"></i>
+                            </div>
+                            <div class="showcase-card-title">Vision AI</div>
+                        </div>
+                        <p class="showcase-card-text">
+                            Computer vision analyzes camera feeds for PPE compliance, restricted area monitoring, incident detection, and safety anomalies in real-time.
+                        </p>
+                        <div class="showcase-card-features">
+                            <span class="showcase-feature-tag">PPE Detection</span>
+                            <span class="showcase-feature-tag">Zone Monitoring</span>
+                            <span class="showcase-feature-tag">Alerts</span>
+                        </div>
+                    </div>
+
+                    <!-- AI Assistant -->
+                    <div class="showcase-card" id="sc-card-3">
+                        <div class="showcase-card-header">
+                            <div class="showcase-card-icon sc-protect">
+                                <i data-lucide="message-square" style="width: 22px; height: 22px;"></i>
+                            </div>
+                            <div class="showcase-card-title">AI Assistant</div>
+                        </div>
+                        <p class="showcase-card-text">
+                            Conversational AI powered by your organizational knowledge base. Get instant answers about SOPs, maintenance procedures, safety protocols, and operational data.
+                        </p>
+                        <div class="showcase-card-features">
+                            <span class="showcase-feature-tag">RAG-Powered</span>
+                            <span class="showcase-feature-tag">Knowledge Base</span>
+                            <span class="showcase-feature-tag">Natural Language</span>
+                        </div>
+                    </div>
+
+                    <!-- Mission Control -->
+                    <div class="showcase-card" id="sc-card-4">
+                        <div class="showcase-card-header">
+                            <div class="showcase-card-icon sc-intelligence">
+                                <i data-lucide="radio-tower" style="width: 22px; height: 22px;"></i>
+                            </div>
+                            <div class="showcase-card-title">Mission Control</div>
+                        </div>
+                        <p class="showcase-card-text">
+                            Centralized command center for monitoring active incidents, system events, AI recommendations, and real-time factory operations at a glance.
+                        </p>
+                        <div class="showcase-card-features">
+                            <span class="showcase-feature-tag">Live Monitoring</span>
+                            <span class="showcase-feature-tag">Incident Tracking</span>
+                            <span class="showcase-feature-tag">AI Insights</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ========================================
+         SECTION 7: CTA FOOTER
+         ======================================== -->
+    <section class="cta-section" id="cta">
+        <!-- Background effects -->
+        <div class="cta-dots"></div>
+        <div class="cta-glow-orb orb-1"></div>
+        <div class="cta-glow-orb orb-2"></div>
+
+        <div class="container">
+            <div class="cta-content">
+                <h2 class="cta-headline">
+                    Ready to Build a<br>
+                    <span class="cta-gradient-text">Safer Tomorrow?</span>
+                </h2>
+                <p class="cta-subtext">
+                    Join the next generation of industrial operations. Experience AI-driven safety, predictive maintenance, and complete operational visibility.
+                </p>
+                <a href="/accounts/login/" class="btn-cta-main" id="cta-main-btn">
+                    <span>Start Your Journey</span>
+                    <i data-lucide="arrow-right" style="width: 18px; height: 18px;"></i>
+                </a>
+
+                <nav class="landing-footer">
+                    <div class="footer-copy">&copy; 2026 INDRA OS. All rights reserved.</div>
+                    <ul class="footer-links">
+                        <li><a href="#">Privacy</a></li>
+                        <li><a href="#">Terms</a></li>
+                        <li><a href="#">Security</a></li>
+                        <li><a href="#">Contact</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ========================================
+         SCRIPTS
+         ======================================== -->
+
+
+    <!-- Three.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- Lenis Smooth Scroll CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.27/dist/lenis.min.js"></script>
+    <script>
+        const lenis = new Lenis({
+            autoRaf: true,
+            duration: 1.2,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t))
+        });
+    </script>
+
+    <!-- GSAP + ScrollTrigger -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+    <!-- Custom Scripts -->
+    <script src="{% static 'js/landing-three.js' %}"></script>
+    <script src="{% static 'js/landing-gsap.js' %}"></script>
+
+    <!-- Initialize Lucide Icons -->
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
+

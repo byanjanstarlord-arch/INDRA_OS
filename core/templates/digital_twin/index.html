@@ -1,0 +1,456 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Digital Twin | INDRA OS{% endblock %}
+{% block breadcrumb %}Digital Twin{% endblock %}
+
+{% block content %}
+<!-- Include CDNs inside block content -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Link custom Digital Twin CSS -->
+<link rel="stylesheet" href="{% static 'css/digital-twin.css' %}?v=1.2">
+
+<!-- Top Action Header Row -->
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; margin-top: -12px;">
+    <div style="display: flex; align-items: center; gap: 8px;">
+        <span style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Digital Twin Viewport</span>
+        <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; background: rgba(34, 197, 94, 0.08); border-radius: 9999px; font-size: 11px; color: var(--success); font-weight: 700;">
+            <span style="width: 6px; height: 6px; border-radius: 50%; background: var(--success); display: block;"></span> Live
+        </span>
+    </div>
+    
+    <div style="display: flex; gap: 8px;">
+        <button id="btn-view-3d" class="btn btn-primary" style="padding: 6px 12px; font-size: 12px;" onclick="toggle2D3D('3d')">
+            <i data-lucide="box" style="width: 14px; height: 14px;"></i>
+            <span>3D View</span>
+        </button>
+        <button id="btn-view-2d" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="toggle2D3D('2d')">
+            <i data-lucide="layout" style="width: 14px; height: 14px;"></i>
+            <span>2D View</span>
+        </button>
+        <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="alert('Exporting plant assets manifest list...')">
+            <i data-lucide="database" style="width: 14px; height: 14px;"></i>
+            <span>Assets</span>
+        </button>
+        <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="alert('Editing layer configurations...')">
+            <i data-lucide="layers" style="width: 14px; height: 14px;"></i>
+            <span>Layers</span>
+        </button>
+    </div>
+</div>
+
+<!-- Main Twin Grid Layout -->
+<div class="twin-grid">
+    <!-- Viewport Panel -->
+    <div class="viewport-card viewport-area">
+        <!-- 3D Canvas Container -->
+        <div id="three-canvas-container" style="width: 100%; height: 100%;"></div>
+
+        <!-- WebGL Loading Spinner -->
+        <div class="three-loading" id="three-loading-spinner">
+            <i data-lucide="loader" style="width: 18px; height: 18px; animation: rotate 2s linear infinite;"></i>
+            <span>Loading 3D Model...</span>
+        </div>
+
+        <!-- 3D Pinned Status Cards (Absolute elements tracked in JS) -->
+        <!-- Zone A: Storage Area -->
+        <div class="viewport-3d-pin" id="pin-zone-a" style="display: none;" onclick="alert('Zone A Pinned Details:\nStatus: All Clear\nSensors: Active')">
+            <i data-lucide="check" style="width: 12px; height: 12px; color: var(--success);"></i>
+            <span class="pin-zone-title">Storage Area</span>
+            <span class="pin-zone-status normal">Normal</span>
+        </div>
+
+        <!-- Zone B: Turbine Area -->
+        <div class="viewport-3d-pin" id="pin-zone-b" style="display: none;" onclick="alert('Zone B Pinned Details:\nStatus: All Clear\nSensors: Active')">
+            <i data-lucide="check" style="width: 12px; height: 12px; color: var(--success);"></i>
+            <span class="pin-zone-title">Turbine Area</span>
+            <span class="pin-zone-status normal">Normal</span>
+        </div>
+
+        <!-- Zone C: Boiler House (Critical Callout Overlay) -->
+        <div class="viewport-3d-pin pin-critical-callout" id="pin-zone-c" style="display: none;" onclick="showInspectorTab('overview')">
+            <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; margin-bottom: 4px;">
+                <span class="pin-zone-status critical" style="background: var(--danger); color: white; padding: 2px 6px; border-radius: 4px; font-size: 8px;">High Risk Area</span>
+                <i data-lucide="alert-octagon" style="width: 14px; height: 14px; color: var(--danger);"></i>
+            </div>
+            <strong style="font-size: 11px; color: white;">Boiler House - Zone C</strong>
+            <div style="display: flex; justify-content: space-between; width: 100%; font-size: 10px; margin-top: 6px; color: rgba(255,255,255,0.7);">
+                <span>Risk Score:</span>
+                <strong style="color: var(--danger);">92%</strong>
+            </div>
+            <div style="font-size: 9px; color: var(--danger); font-weight: 700; margin-top: 2px;">Explosion Risk in next 18 min</div>
+            <div style="font-size: 9px; color: var(--primary); font-weight: 700; margin-top: 6px; cursor: pointer;">View Details →</div>
+        </div>
+
+        <!-- Zone D: Cooling Towers -->
+        <div class="viewport-3d-pin" id="pin-zone-d" style="display: none;" onclick="alert('Zone D Pinned Details:\nStatus: Cooling Normal\nSensors: Active')">
+            <i data-lucide="check" style="width: 12px; height: 12px; color: var(--success);"></i>
+            <span class="pin-zone-title">Cooling Tower Area</span>
+            <span class="pin-zone-status normal">Normal</span>
+        </div>
+
+        <!-- Zone E: Utility Area -->
+        <div class="viewport-3d-pin" id="pin-zone-e" style="display: none;" onclick="alert('Zone E Pinned Details:\nStatus: Maintenance operations ongoing\nSensors: Active')">
+            <i data-lucide="wrench" style="width: 12px; height: 12px; color: var(--warning);"></i>
+            <span class="pin-zone-title">Utility Area</span>
+            <span class="pin-zone-status normal">Normal</span>
+        </div>
+
+        <!-- Overlapping Left Layers Switch Panel -->
+        <div class="overlay-panel panel-layers">
+            <div class="panel-title">
+                <span>Layers</span>
+                <i data-lucide="settings" style="width: 14px; height: 14px; color: var(--text-muted); cursor: pointer;"></i>
+            </div>
+            
+            <div class="switch-item">
+                <span>All Layers</span>
+                <label class="switch-toggle">
+                    <input type="checkbox" id="chk-all" checked onchange="const c=this.checked; document.querySelectorAll('.panel-layers input').forEach(i => i.checked=c); updateOverlayPositions();">
+                    <span class="slider-toggle"></span>
+                </label>
+            </div>
+            <div class="switch-item">
+                <span>Assets</span>
+                <label class="switch-toggle">
+                    <input type="checkbox" id="chk-assets" checked onchange="updateOverlayPositions()">
+                    <span class="slider-toggle"></span>
+                </label>
+            </div>
+            <div class="switch-item">
+                <span>Sensors</span>
+                <label class="switch-toggle">
+                    <input type="checkbox" id="chk-sensors" checked onchange="updateOverlayPositions()">
+                    <span class="slider-toggle"></span>
+                </label>
+            </div>
+            <div class="switch-item">
+                <span>Pipelines</span>
+                <label class="switch-toggle">
+                    <input type="checkbox" id="chk-pipelines" checked onchange="updateOverlayPositions()">
+                    <span class="slider-toggle"></span>
+                </label>
+            </div>
+            <div class="switch-item">
+                <span>Electrical</span>
+                <label class="switch-toggle">
+                    <input type="checkbox" id="chk-electrical" checked>
+                    <span class="slider-toggle"></span>
+                </label>
+            </div>
+            <div class="switch-item">
+                <span>Risk Heatmap</span>
+                <label class="switch-toggle">
+                    <input type="checkbox" id="chk-heatmap" checked onchange="updateOverlayPositions()">
+                    <span class="slider-toggle"></span>
+                </label>
+            </div>
+            <div class="switch-item">
+                <span>Workers</span>
+                <label class="switch-toggle">
+                    <input type="checkbox" id="chk-workers">
+                    <span class="slider-toggle"></span>
+                </label>
+            </div>
+            <div class="switch-item">
+                <span>CCTV Cameras</span>
+                <label class="switch-toggle">
+                    <input type="checkbox" id="chk-cctv">
+                    <span class="slider-toggle"></span>
+                </label>
+            </div>
+            <div class="switch-item">
+                <span>Restricted Zones</span>
+                <label class="switch-toggle">
+                    <input type="checkbox" id="chk-restricted">
+                    <span class="slider-toggle"></span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Overlapping Left View Control Pad Panel -->
+        <div class="overlay-panel panel-controls">
+            <div class="panel-title">
+                <span>View Controls</span>
+                <i data-lucide="expand" style="width: 14px; height: 14px; color: var(--text-muted); cursor: pointer;"></i>
+            </div>
+            
+            <!-- Controls D-Pad -->
+            <div class="view-pad">
+                <div></div>
+                <button class="view-pad-btn" onclick="moveCameraHeight(-0.5)" title="Pan Up"><i data-lucide="chevron-up" style="width: 14px; height: 14px;"></i></button>
+                <div></div>
+                
+                <button class="view-pad-btn" onclick="rotateCamera(0.08)" title="Rotate Left"><i data-lucide="chevron-left" style="width: 14px; height: 14px;"></i></button>
+                <div class="view-pad-btn" onclick="resetCameraView()" title="Reset Camera" style="color:var(--primary);"><i data-lucide="refresh-cw" style="width: 14px; height: 14px;"></i></div>
+                <button class="view-pad-btn" onclick="rotateCamera(-0.08)" title="Rotate Right"><i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i></button>
+                
+                <div></div>
+                <button class="view-pad-btn" onclick="moveCameraHeight(0.5)" title="Pan Down"><i data-lucide="chevron-down" style="width: 14px; height: 14px;"></i></button>
+                <div></div>
+            </div>
+
+            <!-- Zoom and CW/CCW controls -->
+            <div style="display: flex; justify-content: space-between; gap: 8px;">
+                <button class="btn btn-secondary" style="flex:1; padding: 6px; font-size:11px;" onclick="zoomCamera(0.9)" title="Zoom In"><i data-lucide="plus" style="width:14px; height:14px;"></i></button>
+                <button class="btn btn-secondary" style="flex:1; padding: 6px; font-size:11px;" onclick="zoomCamera(1.1)" title="Zoom Out"><i data-lucide="minus" style="width:14px; height:14px;"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Inspector Panel -->
+    <div class="card inspector-area" style="padding: 24px; display: flex; flex-direction: column; justify-content: space-between; height: 100%;">
+        <div>
+            <!-- Weather Time Header -->
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 16px;">
+                <div>
+                    <div id="inspector-clock" style="font-size: 15px; font-weight: 800; color: var(--text-primary);">10:24 AM</div>
+                    <span style="font-size: 10px; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Live Telemetry</span>
+                </div>
+                
+                <div style="text-align: right; display:flex; align-items:center; gap:8px;">
+                    <i data-lucide="cloud-sun" style="width: 18px; height: 18px; color: var(--warning);"></i>
+                    <div style="font-size: 12px; font-weight: 700; color: var(--text-primary);">32°C</div>
+                </div>
+            </div>
+
+            <!-- Boiler House Header Info -->
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px;">
+                <div>
+                    <h2 style="font-size: 16px; font-weight: 800; color: var(--text-primary); margin: 0;">Boiler House - Zone C</h2>
+                    <span style="display:inline-block; font-size: 10px; color: var(--danger); font-weight: 700; margin-top: 4px;">● High Risk</span>
+                </div>
+                <div style="display:flex; gap:8px;">
+                    <i data-lucide="more-horizontal" style="width: 16px; height: 16px; color: var(--text-muted); cursor: pointer;"></i>
+                    <i data-lucide="x" style="width: 16px; height: 16px; color: var(--text-muted); cursor: pointer;" onclick="alert('Closing equipment inspector. Click on any pin to inspect.')"></i>
+                </div>
+            </div>
+
+            <!-- Tab Selectors -->
+            <div class="inspector-tabs">
+                <button class="inspector-tab-btn active" onclick="showInspectorTab('overview')">Overview</button>
+                <button class="inspector-tab-btn" onclick="showInspectorTab('assets')">Assets (24)</button>
+                <button class="inspector-tab-btn" onclick="showInspectorTab('sensors')">Sensors (156)</button>
+                <button class="inspector-tab-btn" onclick="showInspectorTab('alerts')">Alerts (3)</button>
+            </div>
+
+            <!-- Tab 1: Overview Content -->
+            <div id="inspector-tab-overview" class="inspector-tab-content">
+                <!-- Parameters grid -->
+                <div class="param-list">
+                    <div class="param-item">
+                        <span class="param-lbl">Status</span>
+                        <span class="param-val" style="color: var(--danger);">High Risk</span>
+                    </div>
+                    <div class="param-item">
+                        <span class="param-lbl">Risk Score</span>
+                        <span class="param-val" style="color: var(--danger);">92%</span>
+                    </div>
+                    <div class="param-item">
+                        <span class="param-lbl">Temperature</span>
+                        <span class="param-val" id="val-inspector-temp">68.0 °C</span>
+                    </div>
+                    <div class="param-item">
+                        <span class="param-lbl">Pressure</span>
+                        <span class="param-val" id="val-inspector-press">8.60 Bar</span>
+                    </div>
+                    <div class="param-item">
+                        <span class="param-lbl">Gas (Methane)</span>
+                        <span class="param-val" id="val-inspector-gas" style="color: var(--danger);">1200 PPM</span>
+                    </div>
+                    <div class="param-item">
+                        <span class="param-lbl">Vibration</span>
+                        <span class="param-val" id="val-inspector-vib">2.30 mm/s</span>
+                    </div>
+                </div>
+
+                <!-- Recent Alerts inside Inspector -->
+                <div style="margin-top: 20px; border-top: 1px solid var(--border); padding-top: 14px;">
+                    <h3 style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-primary); margin-bottom: 10px;">Recent Alerts</h3>
+                    <div style="display:flex; flex-direction:column; gap:8px;">
+                        <div style="font-size: 11px; display:flex; justify-content:space-between; align-items:center;">
+                            <span style="color:var(--text-primary); font-weight: 600;">Gas Leak Detected</span>
+                            <span style="color:var(--text-muted);">10:24 AM</span>
+                        </div>
+                        <div style="font-size: 11px; display:flex; justify-content:space-between; align-items:center;">
+                            <span style="color:var(--text-primary); font-weight: 600;">High Temperature</span>
+                            <span style="color:var(--text-muted);">10:18 AM</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: Assets list -->
+            <div id="inspector-tab-assets" class="inspector-tab-content" style="display: none; font-size: 12px; color: var(--text-secondary);">
+                <ul style="padding-left: 16px; margin: 0; display:flex; flex-direction:column; gap:6px;">
+                    <li>High-Pressure Steam Boiler B-202 (Active)</li>
+                    <li>Main Gas Intake Valve GV-101 (Alert state)</li>
+                    <li>Boiler Water Feeder Pump WP-204 (Normal)</li>
+                    <li>Pressure Relief Valve PRV-09 (Operational)</li>
+                    <li>Exhaust Fan System EF-02 (Operational)</li>
+                </ul>
+            </div>
+
+            <!-- Tab 3: Sensors list -->
+            <div id="inspector-tab-sensors" class="inspector-tab-content" style="display: none; font-size: 12px; color: var(--text-secondary);">
+                <ul style="padding-left: 16px; margin: 0; display:flex; flex-direction:column; gap:6px;">
+                    <li>Thermal Sensor T-202 (68.0 °C)</li>
+                    <li>Pressure Telemetry P-301 (8.60 Bar)</li>
+                    <li>Gas Sensor G-402 (1200 PPM - Alert)</li>
+                    <li>Vibration Monitor V-102 (2.3 mm/s)</li>
+                </ul>
+            </div>
+
+            <!-- Tab 4: Alerts detail -->
+            <div id="inspector-tab-alerts" class="inspector-tab-content" style="display: none;">
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                    <div style="padding:8px; border-radius:4px; background:rgba(220,38,38,0.06); border-left:3px solid var(--danger); font-size:11px;">
+                        <strong style="color:var(--danger);">Critical: Gas Leak Detected</strong>
+                        <p style="margin:2px 0 0 0; color:var(--text-secondary);">Core supply line pressure loss registered.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <a href="/ai-assistant/" class="btn btn-primary" style="width: 100%; font-size: 12px; padding: 10px 0; justify-content: center; gap: 8px; box-shadow: 0 4px 10px rgba(37,99,235,0.2);">
+            <span>View Full Analysis</span>
+            <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
+        </a>
+    </div>
+</div>
+
+<!-- Bottom KPIs and Feeds Row -->
+<div class="bottom-dashboard stats-area">
+    <!-- Plant Overview -->
+    <div class="card" style="padding: 20px;">
+        <h2 style="font-size: 14px; font-weight: 700; margin: 0 0 14px 0; color: var(--text-primary);">Plant Overview</h2>
+        
+        <div style="display: flex; flex-direction: column; gap: 10px; font-size: 11px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="color:var(--text-secondary);">Total Assets</span>
+                <strong style="color:var(--text-primary);">1,248 Online</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="color:var(--text-secondary);">Active Alerts</span>
+                <strong style="color:var(--danger);">07 <span style="font-weight:500; color:var(--text-muted);">Critical</span></strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="color:var(--text-secondary);">Active Workers</span>
+                <strong style="color:var(--text-primary);">243 <span style="font-weight:500; color:var(--text-muted);">12 in Risk</span></strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="color:var(--text-secondary);">Permits Active</span>
+                <strong style="color:var(--text-primary);">18 <span style="font-weight:500; color:var(--text-muted);">2 Expiring</span></strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- Risk Heatmap Color Scale -->
+    <div class="card" style="padding: 20px; display:flex; flex-direction:column; justify-content:space-between;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 8px;">
+            <h2 style="font-size: 14px; font-weight: 700; margin: 0; color: var(--text-primary);">Risk Heatmap</h2>
+            <i data-lucide="maximize-2" style="width:14px; height:14px; color:var(--text-muted); cursor:pointer;" onclick="alert('Expanding Risk Heatmap Layer details...')"></i>
+        </div>
+        
+        <div>
+            <div class="heatmap-bar"></div>
+            <div style="display:flex; justify-content:space-between; font-size:10px; font-weight:600; color:var(--text-muted);">
+                <span>Low Risk</span>
+                <span>High Risk</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Sensor Feed sparklines -->
+    <div class="card" style="padding: 20px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 12px;">
+            <h2 style="font-size: 14px; font-weight: 700; margin: 0; color: var(--text-primary);">Live Sensor Feed</h2>
+            <a href="/analytics/" style="font-size: 11px; font-weight: 700; text-decoration: none; color: var(--primary);">View All</a>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; height: 75px; min-width: 0;">
+            <!-- Temp Sparkline -->
+            <div style="background:var(--surface-hover); border: 1px solid var(--border); border-radius:8px; padding: 6px 10px; display:flex; flex-direction:column; justify-content:space-between; min-width: 0;">
+                <div style="display:flex; justify-content:space-between; font-size:10px; font-weight:600; color:var(--text-secondary); min-width: 0;">
+                    <span>Temp</span>
+                    <strong id="val-feed-temp" style="color:var(--text-primary);">68 °C</strong>
+                </div>
+                <div style="height: 35px; width:100%; position:relative; min-width: 0;">
+                    <canvas id="chart-feed-temp"></canvas>
+                </div>
+            </div>
+
+            <!-- Pressure Sparkline -->
+            <div style="background:var(--surface-hover); border: 1px solid var(--border); border-radius:8px; padding: 6px 10px; display:flex; flex-direction:column; justify-content:space-between; min-width: 0;">
+                <div style="display:flex; justify-content:space-between; font-size:10px; font-weight:600; color:var(--text-secondary); min-width: 0;">
+                    <span>Pressure</span>
+                    <strong id="val-feed-press" style="color:var(--text-primary);">8.6 Bar</strong>
+                </div>
+                <div style="height: 35px; width:100%; position:relative; min-width: 0;">
+                    <canvas id="chart-feed-press"></canvas>
+                </div>
+            </div>
+
+            <!-- Gas Sparkline -->
+            <div style="background:var(--surface-hover); border: 1px solid var(--border); border-radius:8px; padding: 6px 10px; display:flex; flex-direction:column; justify-content:space-between; min-width: 0;">
+                <div style="display:flex; justify-content:space-between; font-size:10px; font-weight:600; color:var(--text-secondary); min-width: 0;">
+                    <span>Gas (CH4)</span>
+                    <strong id="val-feed-gas" style="color:var(--danger);">1200 PPM</strong>
+                </div>
+                <div style="height: 35px; width:100%; position:relative; min-width: 0;">
+                    <canvas id="chart-feed-gas"></canvas>
+                </div>
+            </div>
+
+            <!-- Vibration Sparkline -->
+            <div style="background:var(--surface-hover); border: 1px solid var(--border); border-radius:8px; padding: 6px 10px; display:flex; flex-direction:column; justify-content:space-between; min-width: 0;">
+                <div style="display:flex; justify-content:space-between; font-size:10px; font-weight:600; color:var(--text-secondary); min-width: 0;">
+                    <span>Vibration</span>
+                    <strong id="val-feed-vib" style="color:var(--text-primary);">2.3 mm/s</strong>
+                </div>
+                <div style="height: 35px; width:100%; position:relative; min-width: 0;">
+                    <canvas id="chart-feed-vib"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Timeline Playback Slider Bar -->
+<div class="timeline-playback">
+    <button class="btn-play-timeline" id="timeline-play-btn">
+        <i data-lucide="play" style="width: 16px; height: 16px; fill:currentColor;"></i>
+    </button>
+    
+    <div style="font-size: 12px; font-weight: 700; color: var(--text-primary); text-align: center; width: 64px; flex-shrink:0;">
+        1x <i data-lucide="chevron-down" style="width: 12px; height: 12px; display: inline-block; vertical-align: middle;"></i>
+    </div>
+    
+    <div style="width: 1px; height: 24px; background: var(--border);"></div>
+
+    <div class="timeline-slider-wrapper">
+        <input type="range" class="timeline-slider" id="timeline-slider-el" min="0" max="40" value="20">
+        
+        <div class="timeline-ticks">
+            <span>10:00 AM</span>
+            <span>10:10 AM</span>
+            <span id="timeline-active-time" style="color: var(--primary); font-weight: 800; font-size:11px;">10:20 AM</span>
+            <span>10:30 AM</span>
+            <span>10:40 AM</span>
+        </div>
+    </div>
+    
+    <div style="width: 1px; height: 24px; background: var(--border);"></div>
+    
+    <div style="display:flex; align-items:center; gap:8px; font-size: 11px; font-weight:700; color:var(--text-secondary); flex-shrink:0;">
+        <span style="width: 6px; height: 6px; border-radius: 50%; background: var(--success); display: block;"></span> Live
+        <i data-lucide="calendar" style="width: 16px; height: 16px; color: var(--text-muted); cursor:pointer; margin-left: 8px;"></i>
+    </div>
+</div>
+
+<!-- Load WebGL Engine Logic -->
+<script src="{% static 'js/digital-twin.js' %}?v=1.2"></script>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}Maintenance | INDRA OS{% endblock %}
+{% block breadcrumb %}Maintenance{% endblock %}
+{% block page_title %}Maintenance Orders{% endblock %}
+{% block page_subtitle %}Schedule preventive tasks, manage emergency repair tickets, and assign field engineers.{% endblock %}
+
+{% block page_actions %}
+<a href="/admin/maintenance/maintenancetask/add/" class="btn btn-primary">
+    <i data-lucide="wrench"></i>
+    <span>Create Work Order</span>
+</a>
+{% endblock %}
+
+{% block content %}
+<!-- Search & Filters Toolbar -->
+<div class="card" style="margin-bottom: 24px; padding: 16px;">
+    <form method="GET" style="display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 12px; align-items: center;">
+        <div style="position: relative;">
+            <input type="text" name="search" placeholder="Search by task name or machine..." value="{{ search_query|default:'' }}" style="width: 100%; padding: 10px 12px 10px 38px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; color: var(--text-primary);">
+            <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); width: 18px; height: 18px;"></i>
+        </div>
+        
+        <select name="maintenance_type" style="padding: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; color: var(--text-primary);">
+            <option value="">All Types</option>
+            {% for type in maintenance_types %}
+                <option value="{{ type }}" {% if selected_type == type %}selected{% endif %}>{{ type }}</option>
+            {% endfor %}
+        </select>
+        
+        <select name="status" style="padding: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; color: var(--text-primary);">
+            <option value="">All Statuses</option>
+            {% for st in statuses %}
+                <option value="{{ st }}" {% if selected_status == st %}selected{% endif %}>{{ st }}</option>
+            {% endfor %}
+        </select>
+        
+        <div style="display: flex; gap: 8px;">
+            <button type="submit" class="btn btn-primary" style="padding: 10px 16px;">Apply</button>
+            {% if search_query or selected_type or selected_status %}
+                <a href="/maintenance/" class="btn btn-secondary" style="padding: 10px 16px; display: flex; align-items: center; justify-content: center;"><i data-lucide="x"></i></a>
+            {% endif %}
+        </div>
+    </form>
+</div>
+
+<!-- Maintenance Tasks Grid -->
+{% if tasks %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px;">
+        {% for task in tasks %}
+            <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; position: relative;">
+                <div style="position: absolute; top: 16px; right: 16px;">
+                    <span class="badge badge-{% if task.status == 'Completed' %}success{% elif task.status == 'In Progress' %}primary{% else %}warning{% endif %}">{{ task.status }}</span>
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <span style="font-size: 11px; font-family: monospace; text-transform: uppercase; color: {% if task.priority == 'Critical' or task.priority == 'High' %}var(--error){% else %}var(--primary){% endif %}; font-weight: 700; display: block; margin-bottom: 4px;">{{ task.priority }} Priority</span>
+                    <h3 style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin: 0 0 6px 0;">{{ task.task_name }}</h3>
+                    <span style="font-size: 13px; color: var(--text-secondary); display: block; margin-bottom: 4px;">Machine: {{ task.machine.machine_name }}</span>
+                    <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin: 0;">{{ task.description }}</p>
+                </div>
+                
+                <div style="border-top: 1px solid var(--border); padding-top: 14px; margin-bottom: 16px; display: flex; flex-direction: column; gap: 8px; font-size: 13px;">
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="color: var(--text-secondary);">Type:</span>
+                        <span style="color: var(--text-primary); font-weight: 500;">{{ task.maintenance_type }}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="color: var(--text-secondary);">Assigned To:</span>
+                        <span style="color: var(--text-primary); font-weight: 500;">{% if task.assigned_to %}{{ task.assigned_to.username }}{% else %}Unassigned{% endif %}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="color: var(--text-secondary);">Scheduled Date:</span>
+                        <span style="color: var(--text-primary); font-weight: 500;">{{ task.scheduled_date|date:"Y-m-d" }}</span>
+                    </div>
+                    {% if task.completed_date %}
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="color: var(--text-secondary);">Completed:</span>
+                            <span style="color: var(--success); font-weight: 500;">{{ task.completed_date|date:"Y-m-d" }}</span>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div style="display: flex; gap: 10px;">
+                    <a href="/admin/maintenance/maintenancetask/{{ task.id }}/change/" class="btn btn-secondary" style="flex: 1; text-align: center; justify-content: center; font-size: 13px; padding: 8px;">
+                        <i data-lucide="edit-3" style="width: 14px; height: 14px;"></i>
+                        <span>Update Order</span>
+                    </a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card" style="padding: 60px; text-align: center; color: var(--text-secondary);">
+        <i data-lucide="wrench" style="width: 64px; height: 64px; color: var(--border); margin-bottom: 16px;"></i>
+        <h3 style="font-size: 18px; color: var(--text-primary); margin: 0 0 8px 0;">No Maintenance Tasks Found</h3>
+        <p style="margin: 0; font-size: 14px;">Try adjusting your filters or search query to locate work orders.</p>
+    </div>
+{% endif %}
+{% endblock %}

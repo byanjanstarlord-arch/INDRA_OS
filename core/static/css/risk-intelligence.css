@@ -1,0 +1,168 @@
+/* 
+ * INDRA OS - Risk Intelligence Stylesheet
+ */
+
+/* Main layout grids */
+.risk-main-grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1.1fr 0.9fr;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+/* KPI rows for Risk Scorecards */
+.risk-kpi-row {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.risk-kpi-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 95px;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    overflow: hidden;
+}
+
+.risk-kpi-sparkline {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 30px;
+    pointer-events: none;
+    opacity: 0.85;
+}
+
+/* Heatmap Viewport Panel */
+.risk-map-card {
+    position: relative;
+    background: #090e1a;
+    border-radius: var(--border-radius-lg);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    height: 480px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: var(--shadow-sm);
+}
+
+.risk-map-sidebar {
+    position: absolute;
+    top: 60px;
+    left: 16px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 10;
+    backdrop-filter: blur(8px);
+}
+
+.risk-level-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.8);
+    cursor: pointer;
+}
+
+.risk-level-badge {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+}
+
+.risk-level-badge.critical { background: var(--danger); }
+.risk-level-badge.high { background: var(--warning); }
+.risk-level-badge.medium { background: #eab308; }
+.risk-level-badge.low { background: var(--success); }
+.risk-level-badge.minimal { background: #3b82f6; }
+
+/* Translucent colored risk zone layers */
+.risk-zone-overlay {
+    position: absolute;
+    border-radius: 4px;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 4;
+    transition: opacity 0.3s;
+    animation: pulse-glow-zone 2s infinite alternate;
+}
+
+@keyframes pulse-glow-zone {
+    from { opacity: 0.25; }
+    to { opacity: 0.45; }
+}
+
+.risk-zone-overlay.critical { background: rgba(239, 68, 68, 0.35); border: 2px solid var(--danger); box-shadow: 0 0 20px rgba(239, 68, 68, 0.5); }
+.risk-zone-overlay.high { background: rgba(249, 115, 22, 0.3); border: 2px solid var(--warning); box-shadow: 0 0 15px rgba(249, 115, 22, 0.4); }
+.risk-zone-overlay.medium { background: rgba(234, 179, 8, 0.25); border: 2px solid #eab308; box-shadow: 0 0 12px rgba(234, 179, 8, 0.3); }
+.risk-zone-overlay.low { background: rgba(34, 197, 94, 0.2); border: 2px solid var(--success); box-shadow: 0 0 10px rgba(34, 197, 94, 0.2); }
+
+/* Slide Over Simulation Drawer */
+.drill-drawer {
+    position: fixed;
+    top: 0;
+    right: -450px;
+    width: 420px;
+    height: 100%;
+    background: #ffffff;
+    box-shadow: -4px 0 24px rgba(0,0,0,0.15);
+    z-index: 10000;
+    transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid var(--border);
+}
+
+.drill-drawer.open {
+    right: 0;
+}
+
+.drill-drawer-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(15, 23, 42, 0.4);
+    backdrop-filter: blur(4px);
+    z-index: 9999;
+    display: none;
+}
+
+/* Checklist items for AI Recommended Actions */
+.risk-check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--text-secondary);
+    padding: 6px 0;
+    cursor: pointer;
+}
+
+.risk-check-item input[type="checkbox"] {
+    margin-top: 2px;
+    cursor: pointer;
+}
+
+.risk-check-item.done span {
+    text-decoration: line-through;
+    color: var(--text-muted);
+}

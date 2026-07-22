@@ -1,0 +1,853 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Worker Safety | INDRA OS{% endblock %}
+{% block breadcrumb %}Worker Safety{% endblock %}
+
+{% block content %}
+<!-- Include Chart.js and Lucide icons -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Link custom styles -->
+<link rel="stylesheet" href="{% static 'css/worker-safety.css' %}?v=1.2">
+
+<!-- Top Action Header Row -->
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; margin-top: -12px;">
+    <div>
+        <h1 style="font-size: 20px; font-weight: 800; color: var(--text-primary); margin: 0;">Worker Safety</h1>
+        <p style="font-size: 12px; color: var(--text-secondary); margin: 2px 0 0 0;">Real-time worker tracking, health monitoring & safety compliance</p>
+    </div>
+</div>
+
+<!-- Navigation Tabs & Right-side Buttons Row -->
+<div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+    <div style="display: flex; gap: 4px;">
+        <button class="safety-tab-btn active" onclick="setSafetyTab('overview', this)">
+            <i data-lucide="map" style="width: 14px; height: 14px;"></i>
+            <span>Live Overview</span>
+        </button>
+        <button class="safety-tab-btn" onclick="setSafetyTab('workers', this)">
+            <i data-lucide="users" style="width: 14px; height: 14px;"></i>
+            <span>Workers Registry</span>
+        </button>
+        <button class="safety-tab-btn" onclick="setSafetyTab('compliance', this)">
+            <i data-lucide="shield-check" style="width: 14px; height: 14px;"></i>
+            <span>Compliance</span>
+        </button>
+        <button class="safety-tab-btn" onclick="setSafetyTab('fatigue', this)">
+            <i data-lucide="activity" style="width: 14px; height: 14px;"></i>
+            <span>Fatigue Monitor</span>
+        </button>
+        <button class="safety-tab-btn" onclick="setSafetyTab('zones', this)">
+            <i data-lucide="map-pin" style="width: 14px; height: 14px;"></i>
+            <span>Zone Management</span>
+        </button>
+        <button class="safety-tab-btn" onclick="setSafetyTab('reports', this)">
+            <i data-lucide="file-text" style="width: 14px; height: 14px;"></i>
+            <span>Reports</span>
+        </button>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 12px;">
+        <select class="filter-select" id="shift-selector" style="font-size: 11px; font-weight: 700; padding: 6px 12px; background: #ffffff;">
+            <option>Shift: Day Shift</option>
+            <option>Shift: Night Shift</option>
+            <option>Shift: Swing Shift</option>
+        </select>
+
+        <button class="btn btn-primary" style="padding: 6px 14px; font-size: 11px; font-weight: 700;" onclick="openAddWorkerModal()">
+            <i data-lucide="user-plus" style="width: 13px; height: 13px;"></i>
+            <span>Add Worker</span>
+        </button>
+    </div>
+</div>
+
+<!-- Top KPI Scorecards Row -->
+<div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; margin-bottom: 24px;">
+    <!-- Card 1: Total Workers -->
+    <div class="card" style="padding: 14px 18px; display: flex; align-items: center; justify-content: space-between;">
+        <div>
+            <span style="font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Total Workers</span>
+            <div style="font-size: 22px; font-weight: 800; color: var(--text-primary); margin-top: 4px;" id="total-workers-val">327</div>
+            <div style="font-size: 10px; color: var(--success); font-weight: 700; margin-top: 2px;">● On Site</div>
+        </div>
+        <div style="width: 32px; height: 32px; border-radius: 6px; background: rgba(34, 197, 94, 0.1); color: var(--success); display: flex; align-items: center; justify-content: center;">
+            <i data-lucide="users" style="width: 16px; height: 16px;"></i>
+        </div>
+    </div>
+
+    <!-- Card 2: In Active Zones -->
+    <div class="card" style="padding: 14px 18px; display: flex; align-items: center; justify-content: space-between;">
+        <div>
+            <span style="font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">In Active Zones</span>
+            <div style="font-size: 22px; font-weight: 800; color: var(--text-primary); margin-top: 4px;">284</div>
+            <div style="font-size: 10px; color: var(--text-secondary); font-weight: 600; margin-top: 2px;">86.9% Occupancy</div>
+        </div>
+        <div style="width: 32px; height: 32px; border-radius: 6px; background: rgba(59, 130, 246, 0.1); color: var(--primary); display: flex; align-items: center; justify-content: center;">
+            <i data-lucide="map-pin" style="width: 16px; height: 16px;"></i>
+        </div>
+    </div>
+
+    <!-- Card 3: PPE Compliance -->
+    <div class="card" style="padding: 14px 18px; display: flex; align-items: center; justify-content: space-between;">
+        <div>
+            <span style="font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">PPE Compliance</span>
+            <div style="font-size: 22px; font-weight: 800; color: var(--text-primary); margin-top: 4px;">96.4%</div>
+            <div style="font-size: 10px; color: var(--success); font-weight: 700; margin-top: 2px;">Good compliance</div>
+        </div>
+        <div style="width: 32px; height: 32px; border-radius: 6px; background: rgba(34, 197, 94, 0.1); color: var(--success); display: flex; align-items: center; justify-content: center;">
+            <i data-lucide="shield-check" style="width: 16px; height: 16px;"></i>
+        </div>
+    </div>
+
+    <!-- Card 4: Fatigue Alerts -->
+    <div class="card" style="padding: 14px 18px; display: flex; align-items: center; justify-content: space-between;">
+        <div>
+            <span style="font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Fatigue Alerts</span>
+            <div style="font-size: 22px; font-weight: 800; color: var(--text-primary); margin-top: 4px;">08</div>
+            <div style="font-size: 10px; color: var(--warning); font-weight: 700; margin-top: 2px;">High Risk index</div>
+        </div>
+        <div style="width: 32px; height: 32px; border-radius: 6px; background: rgba(245, 158, 11, 0.1); color: var(--warning); display: flex; align-items: center; justify-content: center;">
+            <i data-lucide="activity" style="width: 16px; height: 16px;"></i>
+        </div>
+    </div>
+
+    <!-- Card 5: Medical Alerts -->
+    <div class="card" style="padding: 14px 18px; display: flex; align-items: center; justify-content: space-between;">
+        <div>
+            <span style="font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Medical Alerts</span>
+            <div style="font-size: 22px; font-weight: 800; color: var(--danger); margin-top: 4px;">02</div>
+            <div style="font-size: 10px; color: var(--danger); font-weight: 700; margin-top: 2px;">Critical status</div>
+        </div>
+        <div style="width: 32px; height: 32px; border-radius: 6px; background: rgba(239, 68, 68, 0.1); color: var(--danger); display: flex; align-items: center; justify-content: center;">
+            <i data-lucide="heart-pulse" style="width: 16px; height: 16px;"></i>
+        </div>
+    </div>
+
+    <!-- Card 6: Evacuation Status -->
+    <div class="card" id="evac-status-badge" style="padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; transition: background 0.3s;" onclick="openEvacDrawer()">
+        <div>
+            <span style="font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Evacuation Status</span>
+            <div style="font-size: 22px; font-weight: 800; color: var(--text-primary); margin-top: 4px;" id="evac-status-text">Normal</div>
+            <div style="font-size: 10px; color: var(--text-secondary); font-weight: 700; margin-top: 2px;">Click to Trigger Drill</div>
+        </div>
+        <div style="width: 32px; height: 32px; border-radius: 6px; background: rgba(34, 197, 94, 0.1); color: var(--success); display: flex; align-items: center; justify-content: center;">
+            <i data-lucide="log-out" style="width: 16px; height: 16px;"></i>
+        </div>
+    </div>
+</div>
+
+<!-- Tab Panel: Live Overview -->
+<div class="safety-view-panel" id="view-overview" style="display: block;">
+    <div style="display: grid; grid-template-columns: 2.1fr 1fr 1fr; gap: 20px; margin-bottom: 24px;">
+        
+        <!-- Live Worker Map -->
+        <div class="card" style="padding: 0; overflow: hidden; position: relative;">
+            <div style="padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 12px; font-weight: 800; color: var(--text-primary);">Live Worker Map</span>
+                <select class="filter-select" id="map-filter-zone" style="font-size: 10px; padding: 4px 10px;">
+                    <option value="All Zones">All Zones</option>
+                    <option value="Zone A">Zone A (Storage Tank)</option>
+                    <option value="Zone B">Zone B (Utility Area)</option>
+                    <option value="Zone C">Zone C (Boiler House)</option>
+                    <option value="Zone D">Zone D (Warehouse)</option>
+                </select>
+            </div>
+
+            <div class="safety-map-viewport">
+                <!-- Map image backdrop -->
+                <img src="{% static 'images/factory_blueprint.png' %}" class="safety-map-img" id="safety-map-canvas">
+
+                <!-- Floating map filters panel overlay -->
+                <div class="map-floating-filters">
+                    <span style="font-size: 9px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px; display: block;">Filters</span>
+                    <div style="display: flex; flex-direction: column; gap: 6px; font-size: 10px; font-weight: 700; color: #ffffff;">
+                        <label style="display:flex; align-items:center; gap:6px;">
+                            <input type="checkbox" checked onchange="toggleMapFilter('all', this)"> All Workers
+                        </label>
+                        <label style="display:flex; align-items:center; gap:6px;">
+                            <input type="checkbox" checked onchange="toggleMapFilter('highRisk', this)">
+                            <span style="width: 6px; height: 6px; border-radius: 50%; background: var(--danger); display: inline-block;"></span> High Risk
+                        </label>
+                        <label style="display:flex; align-items:center; gap:6px;">
+                            <input type="checkbox" checked onchange="toggleMapFilter('fatigueRisk', this)">
+                            <span style="width: 6px; height: 6px; border-radius: 50%; background: var(--warning); display: inline-block;"></span> Fatigue Risk
+                        </label>
+                        <label style="display:flex; align-items:center; gap:6px;">
+                            <input type="checkbox" checked onchange="toggleMapFilter('ppeViolation', this)">
+                            <span style="width: 6px; height: 6px; border-radius: 50%; background: #8b5cf6; display: inline-block;"></span> PPE Violations
+                        </label>
+                    </div>
+
+                    <span style="font-size: 9px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin-top: 14px; margin-bottom: 8px; display: block;">Map Layers</span>
+                    <div style="display: flex; flex-direction: column; gap: 6px; font-size: 10px; font-weight: 700; color: #ffffff;">
+                        <label style="display:flex; align-items:center; gap:6px;">
+                            <input type="checkbox" checked onchange="toggleMapLayer('restricted', this)"> Restricted Areas
+                        </label>
+                        <label style="display:flex; align-items:center; gap:6px;">
+                            <input type="checkbox" checked onchange="toggleMapLayer('hazard', this)"> Hazard Zones
+                        </label>
+                        <label style="display:flex; align-items:center; gap:6px;">
+                            <input type="checkbox" id="toggle-layer-evacuation" onchange="toggleMapLayer('evacuation', this)"> Evac Routes
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Restricted / Hazard overlay boundaries -->
+                <div id="map-layer-restricted" style="position: absolute; left: 52%; top: 30%; width: 15%; height: 18%; border: 2.5px dashed var(--danger); background: rgba(239,68,68,0.08); pointer-events: none; z-index: 5;">
+                    <span style="position: absolute; top: 4px; left: 6px; font-family: monospace; font-size: 8px; font-weight: 800; color: var(--danger); background: #0b1329; padding: 2px 4px; border-radius: 3px;">RESTRICTED</span>
+                </div>
+                <div id="map-layer-hazard" style="position: absolute; left: 24%; top: 45%; width: 22%; height: 28%; border: 2.5px dashed var(--warning); background: rgba(245,158,11,0.05); pointer-events: none; z-index: 5;">
+                    <span style="position: absolute; top: 4px; left: 6px; font-family: monospace; font-size: 8px; font-weight: 800; color: var(--warning); background: #0b1329; padding: 2px 4px; border-radius: 3px;">HAZARD AREA</span>
+                </div>
+                <div id="map-layer-evacuation" style="position: absolute; inset: 0; pointer-events: none; display: none; z-index: 4;">
+                    <!-- Evacuation arrows path -->
+                    <svg width="100%" height="100%" style="position:absolute; inset:0;">
+                        <path d="M 120 220 L 220 220 L 320 260" fill="none" stroke="var(--success)" stroke-width="3" stroke-dasharray="6,6" style="animation: pulse-glow-feed 1.5s infinite;"/>
+                        <path d="M 280 180 L 220 220" fill="none" stroke="var(--success)" stroke-width="3" stroke-dasharray="6,6"/>
+                    </svg>
+                </div>
+
+                <!-- Container for pins injected via Javascript -->
+                <div id="map-pins-container" style="position: absolute; inset: 0; pointer-events: none; z-index: 10;">
+                    <!-- JS injects pin and pulse elements here -->
+                </div>
+
+                <!-- Zoom and layout buttons at bottom-right -->
+                <div style="position: absolute; bottom: 16px; right: 16px; display: flex; flex-direction: column; gap: 6px; z-index: 15;">
+                    <button class="map-control-btn" onclick="alert('Zooming in map canvas...')"><i data-lucide="plus" style="width:13px; height:13px;"></i></button>
+                    <button class="map-control-btn" onclick="alert('Zooming out map canvas...')"><i data-lucide="minus" style="width:13px; height:13px;"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Center Panel: Worker Risk & Fatigue -->
+        <div style="display: flex; flex-direction: column; gap: 20px;">
+            <!-- Worker Risk Overview -->
+            <div class="card" style="padding: 16px 20px; display: flex; flex-direction: column; height: 190px;">
+                <span style="font-size: 11px; font-weight: 800; color: var(--text-primary); border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 8px; display: block;">Worker Risk Overview</span>
+                
+                <div style="display: flex; align-items: center; gap: 16px; flex-grow: 1;">
+                    <div style="width: 85px; height: 85px; position: relative; flex-shrink: 0;">
+                        <canvas id="safety-doughnut-chart"></canvas>
+                        <div class="doughnut-inner-val">
+                            <div style="font-size: 14px; font-weight: 800; color: var(--text-primary);">327</div>
+                            <div style="font-size: 7px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Total</div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 3px; font-size: 8.5px; font-weight: 700; color: var(--text-secondary); flex-grow: 1;">
+                        <div style="display:flex; justify-content:space-between;">
+                            <span style="display:flex; align-items:center; gap:4px;"><span style="width:5px; height:5px; border-radius:50%; background:#22c55e; display:block;"></span> Low Risk</span>
+                            <span>205 (62%)</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between;">
+                            <span style="display:flex; align-items:center; gap:4px;"><span style="width:5px; height:5px; border-radius:50%; background:#f59e0b; display:block;"></span> Med Risk</span>
+                            <span>78 (23%)</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between;">
+                            <span style="display:flex; align-items:center; gap:4px;"><span style="width:5px; height:5px; border-radius:50%; background:#ef4444; display:block;"></span> High Risk</span>
+                            <span>36 (11%)</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between;">
+                            <span style="display:flex; align-items:center; gap:4px;"><span style="width:5px; height:5px; border-radius:50%; background:#991b1b; display:block;"></span> Critical</span>
+                            <span>8 (2%)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fatigue Monitor List -->
+            <div class="card" style="padding: 16px 20px; display: flex; flex-direction: column; height: 190px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 8px;">
+                    <span style="font-size: 11px; font-weight: 800; color: var(--text-primary);">Fatigue Monitor</span>
+                    <a href="#" style="font-size: 10px; font-weight: 700; color: var(--primary); text-decoration: none;" onclick="event.preventDefault(); setSafetyTab('fatigue')">View All</a>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 6px; overflow-y: auto; flex-grow: 1;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 10px; border-bottom: 1px solid var(--border-light); padding-bottom: 4px;">
+                        <div>
+                            <div style="font-weight: 800; color: var(--text-primary);">Ramesh Yadav</div>
+                            <div style="font-size: 8px; color: var(--text-muted);">Boiler House - Zone C</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-weight: 800; color: var(--danger);">82 Score</div>
+                            <div style="font-size: 8px; color: var(--danger); font-weight:700;">High Risk</div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 10px; border-bottom: 1px solid var(--border-light); padding-bottom: 4px;">
+                        <div>
+                            <div style="font-weight: 800; color: var(--text-primary);">Suresh Patel</div>
+                            <div style="font-size: 8px; color: var(--text-muted);">Turbine Area - Zone B</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-weight: 800; color: var(--danger);">76 Score</div>
+                            <div style="font-size: 8px; color: var(--danger); font-weight:700;">High Risk</div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 10px;">
+                        <div>
+                            <div style="font-weight: 800; color: var(--text-primary);">Imran Khan</div>
+                            <div style="font-size: 8px; color: var(--text-muted);">Compressor - Zone A</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-weight: 800; color: var(--warning);">64 Score</div>
+                            <div style="font-size: 8px; color: var(--warning); font-weight:700;">Medium</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Active Alerts Feed -->
+        <div class="card" style="padding: 16px 20px; display: flex; flex-direction: column; height: 400px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 12px;">
+                <span style="font-size: 11px; font-weight: 800; color: var(--text-primary);">Active Alerts</span>
+                <a href="#" style="font-size: 10px; font-weight: 700; color: var(--primary); text-decoration: none;">View All</a>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 8px; overflow-y: auto; flex-grow: 1; padding-right: 4px;">
+                <!-- Alert 1 -->
+                <div class="alert-feed-item">
+                    <i data-lucide="shield-alert" style="color:var(--warning); width: 16px; height: 16px;"></i>
+                    <div style="flex-grow: 1;">
+                        <div style="display: flex; justify-content: space-between; font-size: 10px; font-weight: 700;">
+                            <span style="color: var(--text-primary);">PPE Non-Compliance</span>
+                            <span class="badge badge-warning">High</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; font-size: 8.5px; color: var(--text-muted); margin-top: 1px;">
+                            <span>Worker ID: W-1245 &bull; Zone C</span>
+                            <span>10:24 AM</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alert 2 -->
+                <div class="alert-feed-item">
+                    <i data-lucide="alert-octagon" style="color:var(--danger); width: 16px; height: 16px;"></i>
+                    <div style="flex-grow: 1;">
+                        <div style="display: flex; justify-content: space-between; font-size: 10px; font-weight: 700;">
+                            <span style="color: var(--text-primary);">Entered Restricted Zone</span>
+                            <span class="badge badge-error">Critical</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; font-size: 8.5px; color: var(--text-muted); margin-top: 1px;">
+                            <span>Worker ID: W-1087 &bull; Zone B</span>
+                            <span>10:21 AM</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alert 3 -->
+                <div class="alert-feed-item">
+                    <i data-lucide="activity" style="color:var(--warning); width: 16px; height: 16px;"></i>
+                    <div style="flex-grow: 1;">
+                        <div style="display: flex; justify-content: space-between; font-size: 10px; font-weight: 700;">
+                            <span style="color: var(--text-primary);">High Fatigue Detected</span>
+                            <span class="badge badge-warning">High</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; font-size: 8.5px; color: var(--text-muted); margin-top: 1px;">
+                            <span>Worker ID: W-1250 &bull; Zone A</span>
+                            <span>10:19 AM</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alert 4 -->
+                <div class="alert-feed-item">
+                    <i data-lucide="shield-alert" style="color:var(--warning); width: 16px; height: 16px;"></i>
+                    <div style="flex-grow: 1;">
+                        <div style="display: flex; justify-content: space-between; font-size: 10px; font-weight: 700;">
+                            <span style="color: var(--text-primary);">No Helmet Detected</span>
+                            <span class="badge badge-warning">High</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; font-size: 8.5px; color: var(--text-muted); margin-top: 1px;">
+                            <span>Worker ID: W-1192 &bull; Zone D</span>
+                            <span>10:18 AM</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Bottom widgets row: Compliance, Distribution, Health, and summary -->
+    <div style="display: grid; grid-template-columns: 1fr 1.2fr 1fr 1fr; gap: 20px;">
+        
+        <!-- PPE Compliance Overview -->
+        <div class="card" style="display: flex; flex-direction: column; gap: 12px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 8px;">
+                <span style="font-size: 11px; font-weight: 800; color: var(--text-primary);">PPE Compliance Overview</span>
+                <select class="filter-select" style="font-size: 9px; padding: 2px 6px;">
+                    <option>Last 7 Days</option>
+                </select>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 8px; font-size: 10px; font-weight: 700; color: var(--text-secondary);">
+                <div>
+                    <div style="display:flex; justify-content:space-between; margin-bottom:2px;">
+                        <span>Helmet</span>
+                        <span>98.2%</span>
+                    </div>
+                    <div style="height:5px; background:var(--border); border-radius:3px; overflow:hidden;">
+                        <div style="height:100%; width:98%; background:var(--success);"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <div style="display:flex; justify-content:space-between; margin-bottom:2px;">
+                        <span>Safety Vest</span>
+                        <span>96.1%</span>
+                    </div>
+                    <div style="height:5px; background:var(--border); border-radius:3px; overflow:hidden;">
+                        <div style="height:100%; width:96%; background:var(--success);"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <div style="display:flex; justify-content:space-between; margin-bottom:2px;">
+                        <span>Safety Shoes</span>
+                        <span>97.3%</span>
+                    </div>
+                    <div style="height:5px; background:var(--border); border-radius:3px; overflow:hidden;">
+                        <div style="height:100%; width:97%; background:var(--success);"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <div style="display:flex; justify-content:space-between; margin-bottom:2px;">
+                        <span>Gloves</span>
+                        <span>93.4%</span>
+                    </div>
+                    <div style="height:5px; background:var(--border); border-radius:3px; overflow:hidden;">
+                        <div style="height:100%; width:93%; background:var(--warning);"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Zone-wise Worker Distribution -->
+        <div class="card" style="display: flex; flex-direction: column; gap: 10px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 8px;">
+                <span style="font-size: 11px; font-weight: 800; color: var(--text-primary);">Zone-wise Distribution</span>
+                <a href="#" style="font-size: 9px; font-weight:700; color:var(--primary); text-decoration:none;">View All</a>
+            </div>
+
+            <div style="overflow-x: auto; flex-grow: 1;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 10px; text-align: left; font-weight:700;">
+                    <thead>
+                        <tr style="color: var(--text-muted); border-bottom: 1px solid var(--border);">
+                            <th style="padding: 4px 0;">Zone</th>
+                            <th style="padding: 4px 0; text-align:center;">Workers</th>
+                            <th style="padding: 4px 0; text-align:center;">High Risk</th>
+                            <th style="padding: 4px 0; text-align:right;">PPE Comp.</th>
+                        </tr>
+                    </thead>
+                    <tbody style="color: var(--text-secondary);">
+                        <tr style="border-bottom: 1px solid var(--border-light);">
+                            <td style="padding: 4px 0; color:var(--text-primary);">Zone A - Compressor</td>
+                            <td style="text-align:center;">76</td>
+                            <td style="text-align:center; color:var(--danger)">04</td>
+                            <td style="text-align:right; color:var(--success)">94.7%</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid var(--border-light);">
+                            <td style="padding: 4px 0; color:var(--text-primary);">Zone B - Turbine</td>
+                            <td style="text-align:center;">82</td>
+                            <td style="text-align:center; color:var(--danger)">06</td>
+                            <td style="text-align:right; color:var(--success)">95.1%</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid var(--border-light);">
+                            <td style="padding: 4px 0; color:var(--text-primary);">Zone C - Boiler</td>
+                            <td style="text-align:center;">98</td>
+                            <td style="text-align:center; color:var(--danger)">12</td>
+                            <td style="text-align:right; color:var(--success)">93.8%</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 4px 0; color:var(--text-primary);">Zone D - Storage</td>
+                            <td style="text-align:center;">45</td>
+                            <td style="text-align:center; color:var(--danger)">03</td>
+                            <td style="text-align:right; color:var(--success)">97.6%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Health Monitoring cards -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 10px;">
+            <!-- Heart Rate -->
+            <div class="card" style="padding: 8px 10px; display:flex; flex-direction:column; justify-content:space-between; min-height:0;">
+                <div style="display:flex; justify-content:space-between; align-items:center; font-size:8px; font-weight:800; color:var(--text-muted);">
+                    <span>Heart Rate</span>
+                    <i data-lucide="heart" style="width:10px; height:10px; color:var(--success);"></i>
+                </div>
+                <div style="font-size:14px; font-weight:800; color:var(--text-primary); margin-top:2px;">72 <span style="font-size:8px; font-weight:600; color:var(--text-secondary)">bpm</span></div>
+                <div style="font-size:8px; color:var(--success); font-weight:700;">Normal</div>
+            </div>
+
+            <!-- Body Temp -->
+            <div class="card" style="padding: 8px 10px; display:flex; flex-direction:column; justify-content:space-between; min-height:0;">
+                <div style="display:flex; justify-content:space-between; align-items:center; font-size:8px; font-weight:800; color:var(--text-muted);">
+                    <span>Body Temp</span>
+                    <i data-lucide="thermometer" style="width:10px; height:10px; color:var(--success);"></i>
+                </div>
+                <div style="font-size:14px; font-weight:800; color:var(--text-primary); margin-top:2px;">36.6 <span style="font-size:8px; font-weight:600; color:var(--text-secondary)">°C</span></div>
+                <div style="font-size:8px; color:var(--success); font-weight:700;">Normal</div>
+            </div>
+
+            <!-- Heat Index -->
+            <div class="card" style="padding: 8px 10px; display:flex; flex-direction:column; justify-content:space-between; min-height:0;">
+                <div style="display:flex; justify-content:space-between; align-items:center; font-size:8px; font-weight:800; color:var(--text-muted);">
+                    <span>Heat Index</span>
+                    <i data-lucide="sun" style="width:10px; height:10px; color:var(--warning);"></i>
+                </div>
+                <div style="font-size:14px; font-weight:800; color:var(--text-primary); margin-top:2px;">28.4 <span style="font-size:8px; font-weight:600; color:var(--text-secondary)">°C</span></div>
+                <div style="font-size:8px; color:var(--warning); font-weight:700;">Moderate</div>
+            </div>
+
+            <!-- Hydration -->
+            <div class="card" style="padding: 8px 10px; display:flex; flex-direction:column; justify-content:space-between; min-height:0;">
+                <div style="display:flex; justify-content:space-between; align-items:center; font-size:8px; font-weight:800; color:var(--text-muted);">
+                    <span>Hydration</span>
+                    <i data-lucide="droplet" style="width:10px; height:10px; color:var(--primary);"></i>
+                </div>
+                <div style="font-size:14px; font-weight:800; color:var(--text-primary); margin-top:2px;">85%</div>
+                <div style="font-size:8px; color:var(--success); font-weight:700;">Good</div>
+            </div>
+        </div>
+
+        <!-- Today's Safety Summary chart -->
+        <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 8px;">
+                <span style="font-size: 11px; font-weight: 800; color: var(--text-primary);">Today's Summary</span>
+                <span style="font-size: 8px; font-weight:700; color:var(--text-muted);">Unsafe (red) vs Safe (green)</span>
+            </div>
+            <div style="flex-grow: 1; height: 90px; position: relative; margin-top: 6px;">
+                <canvas id="safety-acts-line-chart"></canvas>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Tab Panel: Workers Directory Registry -->
+<div class="safety-view-panel" id="view-workers" style="display: none;">
+    <!-- Search & Filters Toolbar -->
+    <div class="card" style="margin-bottom: 24px; padding: 16px;">
+        <form method="GET" style="display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 12px; align-items: center;">
+            <div style="position: relative;">
+                <input type="text" name="search" placeholder="Search by name or employee ID..." value="{{ search_query|default:'' }}" style="width: 100%; padding: 10px 12px 10px 38px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; color: var(--text-primary);">
+                <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); width: 18px; height: 18px;"></i>
+            </div>
+            
+            <select name="department" style="padding: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; color: var(--text-primary);">
+                <option value="">All Departments</option>
+                {% for dept in departments %}
+                    <option value="{{ dept }}" {% if selected_department == dept %}selected{% endif %}>{{ dept }}</option>
+                {% endfor %}
+            </select>
+            
+            <select name="status" style="padding: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; color: var(--text-primary);">
+                <option value="">All Statuses</option>
+                {% for st in statuses %}
+                    <option value="{{ st }}" {% if selected_status == st %}selected{% endif %}>{{ st }}</option>
+                {% endfor %}
+            </select>
+            
+            <div style="display: flex; gap: 8px;">
+                <button type="submit" class="btn btn-primary" style="padding: 10px 16px;">Apply</button>
+                {% if search_query or selected_department or selected_status %}
+                    <a href="/workers/" class="btn btn-secondary" style="padding: 10px 16px; display: flex; align-items: center; justify-content: center;"><i data-lucide="x"></i></a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <!-- Workers Directory Grid -->
+    {% if workers %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;">
+            {% for worker in workers %}
+                <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; position: relative;">
+                    <div style="position: absolute; top: 16px; right: 16px;">
+                        <span class="badge badge-{% if worker.status == 'Active' %}success{% elif worker.status == 'Off Duty' %}secondary{% else %}warning{% endif %}">{{ worker.status }}</span>
+                    </div>
+                    
+                    <div style="display: flex; gap: 16px; align-items: flex-start; margin-bottom: 20px;">
+                        <div style="width: 54px; height: 54px; border-radius: 50%; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%); color: white; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700;">
+                            {{ worker.first_name|slice:":1" }}{{ worker.last_name|slice:":1" }}
+                        </div>
+                        <div>
+                            <h3 style="font-size: 16px; font-weight: 700; color: var(--text-primary); margin: 0 0 4px 0;">{{ worker.first_name }} {{ worker.last_name }}</h3>
+                            <span style="font-size: 13px; color: var(--text-secondary); display: block; margin-bottom: 2px;">{{ worker.designation }}</span>
+                            <span style="font-size: 12px; font-family: monospace; color: var(--text-secondary);">ID: {{ worker.employee_id }}</span>
+                        </div>
+                    </div>
+                    
+                    <div style="border-top: 1px solid var(--border); padding-top: 14px; margin-bottom: 16px; display: flex; flex-direction: column; gap: 8px; font-size: 13px;">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="color: var(--text-secondary);">Department:</span>
+                            <span style="color: var(--text-primary); font-weight: 500;">{{ worker.department }}</span>
+                        </div>
+                        {% if worker.assignments.exists %}
+                            {% with active_assignment=worker.assignments.first %}
+                                <div style="display: flex; justify-content: space-between;">
+                                    <span style="color: var(--text-secondary);">Current Zone:</span>
+                                    <span style="color: var(--text-primary); font-weight: 500;">{{ active_assignment.zone.name }}</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between;">
+                                    <span style="color: var(--text-secondary);">Active Shift:</span>
+                                    <span style="color: var(--text-primary); font-weight: 500;">{{ active_assignment.shift }} Shift</span>
+                                </div>
+                            {% endwith %}
+                        {% else %}
+                            <div style="display: flex; justify-content: space-between;">
+                                <span style="color: var(--text-secondary);">Assignment:</span>
+                                <span style="color: var(--warning); font-style: italic;">Unassigned</span>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div style="display: flex; gap: 10px;">
+                        <a href="/admin/workers/worker/{{ worker.id }}/change/" class="btn btn-secondary" style="flex: 1; text-align: center; justify-content: center; font-size: 13px; padding: 8px;">
+                            <i data-lucide="edit" style="width: 14px; height: 14px;"></i>
+                            <span>Modify Profile</span>
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card" style="padding: 60px; text-align: center; color: var(--text-secondary);">
+            <i data-lucide="users" style="width: 64px; height: 64px; color: var(--border); margin-bottom: 16px;"></i>
+            <h3 style="font-size: 18px; color: var(--text-primary); margin: 0 0 8px 0;">No Workers Found</h3>
+            <p style="margin: 0; font-size: 14px;">Try adjusting your filters or search query to locate personnel.</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Tab Panel: Compliance Analytics -->
+<div class="safety-view-panel" id="view-compliance" style="display: none;">
+    <div class="card" style="padding: 40px; text-align: center; color: var(--text-secondary);">
+        <i data-lucide="shield-check" style="width: 48px; height: 48px; color: var(--border); margin-bottom: 16px;"></i>
+        <h3 style="font-size: 16px; color: var(--text-primary); margin: 0 0 8px 0;">PPE Compliance Analytics</h3>
+        <p style="margin: 0; font-size: 13px;">PPE compliance level summary is available in the Live Overview tab.</p>
+    </div>
+</div>
+
+<!-- Tab Panel: Fatigue Monitor details -->
+<div class="safety-view-panel" id="view-fatigue" style="display: none;">
+    <div class="card" style="padding: 40px; text-align: center; color: var(--text-secondary);">
+        <i data-lucide="activity" style="width: 48px; height: 48px; color: var(--border); margin-bottom: 16px;"></i>
+        <h3 style="font-size: 16px; color: var(--text-primary); margin: 0 0 8px 0;">Fatigue monitoring parameters</h3>
+        <p style="margin: 0; font-size: 13px;">Fatigue scores registry is listed in the Live Overview panel.</p>
+    </div>
+</div>
+
+<!-- Tab Panel: Zone Management -->
+<div class="safety-view-panel" id="view-zones" style="display: none;">
+    <div class="card" style="padding: 40px; text-align: center; color: var(--text-secondary);">
+        <i data-lucide="map-pin" style="width: 48px; height: 48px; color: var(--border); margin-bottom: 16px;"></i>
+        <h3 style="font-size: 16px; color: var(--text-primary); margin: 0 0 8px 0;">Zone Personnel allocation</h3>
+        <p style="margin: 0; font-size: 13px;">See Zone-wise Distribution table in the Live Overview panel.</p>
+    </div>
+</div>
+
+<!-- Tab Panel: Reports -->
+<div class="safety-view-panel" id="view-reports" style="display: none;">
+    <div class="card" style="padding: 40px; text-align: center; color: var(--text-secondary);">
+        <i data-lucide="file-text" style="width: 48px; height: 48px; color: var(--border); margin-bottom: 16px;"></i>
+        <h3 style="font-size: 16px; color: var(--text-primary); margin: 0 0 8px 0;">Safety Audit Reports</h3>
+        <p style="margin: 0; font-size: 13px;">Safety compliance records can be compiled inside the main reports catalog.</p>
+    </div>
+</div>
+
+<!-- Modal Dialog: Worker Details -->
+<div id="worker-details-modal" style="position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 1000;">
+    <div class="card" style="width: 450px; padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px;">
+            <h3 style="margin: 0; font-size: 16px; font-weight: 800; color: var(--text-primary);">Personnel Telemetry</h3>
+            <button class="btn btn-secondary" style="padding: 4px 6px; min-width: 0;" onclick="closeWorkerModal()">
+                <i data-lucide="x" style="width: 14px; height: 14px;"></i>
+            </button>
+        </div>
+
+        <div style="display: flex; gap: 16px; align-items: center;">
+            <div style="width: 50px; height: 50px; border-radius: 50%; background: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; color: white;">
+                W
+            </div>
+            <div>
+                <h4 id="modal-worker-name" style="margin: 0; font-size: 15px; font-weight: 800; color: var(--text-primary);">John Doe</h4>
+                <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">
+                    ID: <span id="modal-worker-id" style="font-family: monospace;">W-1245</span> &bull; <span id="modal-worker-dept">Production</span>
+                </div>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 12px; font-weight: 700; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 14px 0;">
+            <div>
+                <div style="color: var(--text-muted); font-size: 10px; margin-bottom: 2px;">Current Zone</div>
+                <div id="modal-worker-zone" style="color: var(--text-primary);">Zone C</div>
+            </div>
+            <div>
+                <div style="color: var(--text-muted); font-size: 10px; margin-bottom: 2px;">Safety Status</div>
+                <span id="modal-worker-status" class="badge">Active</span>
+            </div>
+            <div>
+                <div style="color: var(--text-muted); font-size: 10px; margin-bottom: 2px;">Heart Rate</div>
+                <div id="modal-worker-heart" style="color: var(--success);">72 bpm</div>
+            </div>
+            <div>
+                <div style="color: var(--text-muted); font-size: 10px; margin-bottom: 2px;">Body Temperature</div>
+                <div id="modal-worker-temp" style="color: var(--success);">36.6 °C</div>
+            </div>
+            <div style="grid-column: span 2;">
+                <div style="color: var(--text-muted); font-size: 10px; margin-bottom: 2px;">Active PPE Checked</div>
+                <div id="modal-worker-ppe" style="color: var(--text-primary);">Helmet Missing</div>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; justify-content: flex-end;">
+            <button class="btn btn-secondary" onclick="triggerHapticAlert()">
+                <i data-lucide="bell" style="width: 14px; height: 14px;"></i>
+                <span>Pulse Smartwatch</span>
+            </button>
+            <button class="btn btn-primary" onclick="sendWorkerWarning()">
+                <i data-lucide="message-square" style="width: 14px; height: 14px;"></i>
+                <span>Send Warning HUD</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Dialog: Add New Worker -->
+<div id="add-worker-modal" style="position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 1000;">
+    <div class="card" style="width: 400px; padding: 24px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 16px;">
+            <h3 style="margin: 0; font-size: 15px; font-weight: 800; color: var(--text-primary);">Add Operator Enrollment</h3>
+            <button class="btn btn-secondary" style="padding: 4px 6px; min-width:0;" onclick="closeAddWorkerModal()">
+                <i data-lucide="x" style="width: 14px; height: 14px;"></i>
+            </button>
+        </div>
+
+        <form onsubmit="saveNewWorker(event)" style="display: flex; flex-direction: column; gap: 12px; font-size: 11px; font-weight: 700; color: var(--text-secondary);">
+            <div>
+                <label style="display:block; margin-bottom:4px;">Employee ID *</label>
+                <input type="text" id="new-worker-id" required placeholder="e.g. W-2041" style="width:100%; padding:8px; border:1px solid var(--border); border-radius:6px; background:var(--surface); color:var(--text-primary); font-weight:600;">
+            </div>
+            
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                <div>
+                    <label style="display:block; margin-bottom:4px;">First Name *</label>
+                    <input type="text" id="new-worker-first" required placeholder="First Name" style="width:100%; padding:8px; border:1px solid var(--border); border-radius:6px; background:var(--surface); color:var(--text-primary); font-weight:600;">
+                </div>
+                <div>
+                    <label style="display:block; margin-bottom:4px;">Last Name *</label>
+                    <input type="text" id="new-worker-last" required placeholder="Last Name" style="width:100%; padding:8px; border:1px solid var(--border); border-radius:6px; background:var(--surface); color:var(--text-primary); font-weight:600;">
+                </div>
+            </div>
+
+            <div>
+                <label style="display:block; margin-bottom:4px;">Department</label>
+                <select id="new-worker-dept" style="width:100%; padding:8px; border:1px solid var(--border); border-radius:6px; background:var(--surface); color:var(--text-primary); font-weight:600;">
+                    <option>Production</option>
+                    <option>Maintenance</option>
+                    <option>Safety</option>
+                    <option>Engineering</option>
+                </select>
+            </div>
+
+            <div>
+                <label style="display:block; margin-bottom:4px;">Designation</label>
+                <input type="text" id="new-worker-desig" placeholder="e.g. Technician II" style="width:100%; padding:8px; border:1px solid var(--border); border-radius:6px; background:var(--surface); color:var(--text-primary); font-weight:600;">
+            </div>
+
+            <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px;">
+                <button type="button" class="btn btn-secondary" onclick="closeAddWorkerModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">Enroll Operator</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Evacuation Drill Control Drawer Panel -->
+<div class="drill-overlay-backdrop" id="evac-drill-backdrop" onclick="closeEvacDrawer()"></div>
+<div class="drill-control-drawer" id="evac-drill-drawer">
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 20px;">
+        <div>
+            <h3 style="margin: 0; font-size: 16px; font-weight: 800; color: var(--text-primary);">Evacuation Control Panel</h3>
+            <span style="font-size: 10px; color: var(--text-secondary);">Sound alarm and direct personnel to checkpoints</span>
+        </div>
+        <button class="btn btn-secondary" style="padding: 4px 6px; min-width: 0;" onclick="closeEvacDrawer()">
+            <i data-lucide="x" style="width: 16px; height: 16px;"></i>
+        </button>
+    </div>
+
+    <!-- Timeline Playback -->
+    <div class="card" style="padding: 16px; margin-bottom: 20px; display: flex; flex-direction: column; gap: 12px; background: rgba(239, 68, 68, 0.03); border: 1px solid rgba(239, 68, 68, 0.15);">
+        <span style="font-size: 10px; font-weight: 800; color: var(--danger); text-transform: uppercase;">Timeline Playback</span>
+        
+        <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--text-secondary);">
+            <span>Status:</span>
+            <span id="evac-drill-status" style="font-weight: 800; color: var(--text-primary);">Ready to start</span>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--text-secondary); align-items: center;">
+            <span>Evacuation Progress:</span>
+            <span id="evac-drill-progress-val" style="font-weight: 800; color: var(--text-primary); font-family: monospace;">0%</span>
+        </div>
+
+        <!-- Progress bar indicator -->
+        <div style="height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; width: 100%;">
+            <div id="evac-drill-progress-bar" style="height: 100%; width: 0%; background: var(--success); transition: width 0.3s;"></div>
+        </div>
+
+        <!-- Buttons play, pause, stop -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px;">
+            <button class="btn btn-primary" id="evac-drill-play-btn" style="padding: 8px; justify-content: center;" onclick="toggleEvacDrill()">
+                <i data-lucide="play" style="width: 14px; height: 14px; margin-right: 4px;"></i>
+                <span>Sound Alarm</span>
+            </button>
+            <button class="btn btn-secondary" style="padding: 8px; justify-content: center;" onclick="resetEvacDrill()">
+                <i data-lucide="square" style="width: 14px; height: 14px; margin-right: 4px;"></i>
+                <span>Reset Drill</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Active Siren config -->
+    <div class="card" style="padding: 16px; margin-bottom: 20px; display: flex; flex-direction: column; gap: 10px;">
+        <span style="font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Siren Settings</span>
+        <label style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 700; color: var(--text-secondary); cursor: pointer;">
+            <span>Audio Broadcast Broadcast</span>
+            <input type="checkbox" checked onclick="alert('Broadcasting active siren sound loops to warehouse speakers...')">
+        </label>
+        <label style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 700; color: var(--text-secondary); cursor: pointer;">
+            <span>Smart HUD Alert flashing</span>
+            <input type="checkbox" checked onclick="alert('Pulsing warning message HUDs to operators...')">
+        </label>
+    </div>
+
+    <!-- Assembly checkpoints status list -->
+    <div style="display:flex; flex-direction:column; gap:8px;">
+        <span style="font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px;">Assembly Checkpoints</span>
+        
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; font-weight:700; border-bottom:1px solid var(--border-light); padding-bottom:6px;">
+            <span style="color:var(--text-primary);">Rally Area Alpha (West Gate)</span>
+            <span style="color:var(--success);">Normal</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; font-weight:700; border-bottom:1px solid var(--border-light); padding-bottom:6px;">
+            <span style="color:var(--text-primary);">Rally Area Beta (North Fence)</span>
+            <span style="color:var(--success);">Normal</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; font-weight:700; padding-bottom:6px;">
+            <span style="color:var(--text-primary);">Safe Assembly Zone C</span>
+            <span style="color:var(--success);">Normal</span>
+        </div>
+    </div>
+</div>
+
+<!-- Load script at the end -->
+<script src="{% static 'js/worker-safety.js' %}?v=1.2"></script>
+{% endblock %}

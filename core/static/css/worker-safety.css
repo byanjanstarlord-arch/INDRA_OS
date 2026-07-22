@@ -1,0 +1,208 @@
+/*
+ * INDRA OS - Worker Safety Stylesheet
+ */
+
+/* Tab Navigation Row */
+.safety-tabs-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+}
+
+.safety-tab-btn {
+    border: 1px solid transparent;
+    background: none;
+    border-radius: 6px;
+    padding: 8px 16px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: var(--transition-fast);
+}
+
+.safety-tab-btn:hover {
+    background: var(--surface-hover);
+    color: var(--text-primary);
+}
+
+.safety-tab-btn.active {
+    background: rgba(37, 99, 235, 0.08);
+    border-color: rgba(37, 99, 235, 0.15);
+    color: var(--primary);
+}
+
+/* Map Container Layout */
+.safety-map-viewport {
+    position: relative;
+    height: 400px;
+    background: #0b1329;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+}
+
+.safety-map-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.7;
+    transition: transform 0.3s ease;
+}
+
+/* Floating Pins on Map */
+.safety-worker-pin {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2px solid var(--primary);
+    cursor: pointer;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    transition: transform 0.2s, box-shadow 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    z-index: 10;
+}
+
+.safety-worker-pin:hover {
+    transform: translate(-50%, -50%) scale(1.2);
+    box-shadow: 0 0 12px var(--primary);
+    z-index: 20;
+}
+
+.safety-worker-pin.risk-high {
+    border-color: var(--danger);
+}
+
+.safety-worker-pin.risk-fatigue {
+    border-color: var(--warning);
+}
+
+.safety-worker-pin.risk-ppe {
+    border-color: #8b5cf6;
+}
+
+.safety-worker-pin img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Pin Glow Ring */
+.safety-pin-glow {
+    position: absolute;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(37, 99, 235, 0.15);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    animation: pin-pulse-ring 1.5s infinite ease-out;
+    z-index: 9;
+}
+
+.safety-worker-pin.risk-high + .safety-pin-glow {
+    background: rgba(239, 68, 68, 0.2);
+}
+
+.safety-worker-pin.risk-fatigue + .safety-pin-glow {
+    background: rgba(245, 158, 11, 0.2);
+}
+
+/* Floating Controls */
+.map-floating-filters {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    background: rgba(15, 23, 42, 0.85);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    padding: 12px;
+    width: 180px;
+    z-index: 15;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+.map-control-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition-fast);
+}
+
+.map-control-btn:hover {
+    background: var(--surface-hover);
+    color: var(--primary);
+}
+
+/* Evacuation Drill drawer overlays */
+.drill-overlay-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(4px);
+    z-index: 990;
+    display: none;
+    animation: fade-in-drill 0.2s ease-out;
+}
+
+.drill-control-drawer {
+    position: fixed;
+    top: 0;
+    right: -420px;
+    width: 400px;
+    height: 100vh;
+    background: #ffffff;
+    border-left: 1px solid var(--border);
+    box-shadow: -4px 0 24px rgba(0,0,0,0.15);
+    z-index: 999;
+    padding: 24px;
+    box-sizing: border-box;
+    transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow-y: auto;
+}
+
+.drill-control-drawer.open {
+    right: 0;
+}
+
+/* Evacuation status colors */
+.evac-status-glow {
+    animation: evac-glow-pulse 1.2s infinite alternate;
+}
+
+/* Animations */
+@keyframes pin-pulse-ring {
+    0% { transform: translate(-50%, -50%) scale(0.6); opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(1.6); opacity: 0; }
+}
+
+@keyframes evac-glow-pulse {
+    from { box-shadow: 0 0 4px rgba(34, 197, 94, 0.4); }
+    to { box-shadow: 0 0 16px rgba(34, 197, 94, 0.8); }
+}
+
+@keyframes fade-in-drill {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}

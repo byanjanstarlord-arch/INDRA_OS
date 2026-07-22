@@ -1,0 +1,390 @@
+/* 
+ * INDRA OS - AI Command Center Stylesheet
+ */
+
+/* Grid and Layout */
+.command-grid {
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    gap: 24px;
+    margin-bottom: 24px;
+}
+
+.chat-viewport {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 650px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+}
+
+.chat-scroll {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding: 24px;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.side-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    height: 650px;
+}
+
+/* Chat components */
+.welcome-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+}
+
+.welcome-logo {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary) 0%, #818cf8 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    box-shadow: 0 4px 10px rgba(99, 102, 241, 0.3);
+}
+
+.chat-bubble-user {
+    align-self: flex-end;
+    max-width: 80%;
+    background: rgba(37, 99, 235, 0.08);
+    border: 1px solid rgba(37, 99, 235, 0.15);
+    color: var(--text-primary);
+    padding: 14px 18px;
+    border-radius: 16px 16px 4px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+}
+
+.chat-bubble-ai {
+    align-self: flex-start;
+    max-width: 85%;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    padding: 18px;
+    border-radius: 16px 16px 16px 4px;
+    font-size: 13px;
+    line-height: 1.6;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+}
+
+.ai-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    border-bottom: 1px solid rgba(0,0,0,0.03);
+    padding-bottom: 8px;
+}
+
+.ai-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 12px;
+    color: var(--text-primary);
+}
+
+/* Evidence Summary Cards */
+.evidence-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.evidence-card {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: #fafafa;
+}
+
+.evidence-lbl {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+
+.evidence-val {
+    font-size: 15px;
+    font-weight: 800;
+    margin: 4px 0;
+}
+
+.evidence-trend {
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.evidence-sparkline {
+    height: 25px;
+    width: 100%;
+    margin-top: 6px;
+}
+
+/* Chat Input styling */
+.chat-input-wrapper {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    background: #ffffff;
+}
+
+.chat-input-row {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.chat-textarea {
+    flex: 1;
+    background: none;
+    border: none;
+    outline: none;
+    resize: none;
+    color: var(--text-primary);
+    font-size: 13px;
+    font-family: inherit;
+    padding: 6px 0;
+    height: 24px;
+}
+
+.chat-action-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition-fast);
+    border-radius: 4px;
+}
+
+.chat-action-btn:hover {
+    color: var(--text-primary);
+    background: rgba(0,0,0,0.05);
+}
+
+/* Suggested prompts buttons */
+.suggest-btn {
+    border: 1px solid var(--border);
+    background: #ffffff;
+    border-radius: 9999px;
+    padding: 6px 14px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: var(--transition-normal);
+}
+
+.suggest-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: rgba(37,99,235,0.02);
+}
+
+/* AI Reasoning tab elements */
+.timeline-vertical {
+    position: relative;
+    border-left: 2px solid var(--border);
+    padding-left: 18px;
+    margin-left: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.timeline-step {
+    position: relative;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -25px;
+    top: 2px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--border);
+    border: 2px solid #ffffff;
+    transition: var(--transition-normal);
+}
+
+.timeline-step.active .timeline-marker {
+    background: var(--primary);
+    box-shadow: 0 0 0 4px rgba(37,99,235,0.15);
+}
+
+.timeline-step.critical .timeline-marker {
+    background: var(--danger);
+    box-shadow: 0 0 0 4px rgba(220,38,38,0.15);
+}
+
+.timeline-time {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.timeline-title {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin: 2px 0;
+}
+
+.timeline-desc {
+    font-size: 10px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+}
+
+/* Gauge Chart SVG styling */
+.gauge-svg-container {
+    position: relative;
+    width: 140px;
+    height: 80px;
+    margin: 0 auto;
+}
+
+.gauge-track {
+    fill: none;
+    stroke: var(--border);
+    stroke-width: 12;
+    stroke-linecap: round;
+}
+
+.gauge-fill {
+    fill: none;
+    stroke: var(--danger);
+    stroke-width: 12;
+    stroke-linecap: round;
+    stroke-dasharray: 220;
+    stroke-dashoffset: 22; /* 92% filled */
+    transition: stroke-dashoffset 1s ease-out;
+}
+
+/* Recommended Action Cards */
+.recom-actions-section {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: var(--border-radius-lg);
+    padding: 24px;
+    box-shadow: var(--shadow-sm);
+}
+
+.recom-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.recom-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: #fafafa;
+    min-height: 180px;
+    transition: var(--transition-normal);
+}
+
+.recom-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px -10px rgba(0,0,0,0.08);
+}
+
+.recom-badge {
+    align-self: flex-start;
+    font-size: 8px;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+}
+
+.recom-badge.immediate { background: rgba(220,38,38,0.08); color: var(--danger); }
+.recom-badge.high { background: rgba(249,115,22,0.08); color: var(--warning); }
+.recom-badge.monitor { background: rgba(139,92,246,0.08); color: #8b5cf6; }
+.recom-badge.prepare { background: rgba(34,197,94,0.08); color: var(--success); }
+
+/* Simulation Overlays */
+.alarm-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(220, 38, 38, 0.95);
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    animation: flash 1.5s infinite;
+}
+
+@keyframes flash {
+    0% { background: rgba(220, 38, 38, 0.95); }
+    50% { background: rgba(15, 23, 42, 0.98); }
+    100% { background: rgba(220, 38, 38, 0.95); }
+}
+
+.typing-bubbles {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+}
+
+.typing-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    animation: bounce 1.4s infinite ease-in-out both;
+}
+
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes bounce {
+    0%, 80%, 100% { transform: scale(0); }
+    40% { transform: scale(1.0); }
+}

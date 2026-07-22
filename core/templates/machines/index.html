@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}Machines | INDRA OS{% endblock %}
+{% block breadcrumb %}Machines{% endblock %}
+{% block page_title %}Equipment Registry{% endblock %}
+{% block page_subtitle %}Monitor machinery telemetry, status indicators, and predictive health index ratings.{% endblock %}
+
+{% block page_actions %}
+<a href="/admin/machines/machine/add/" class="btn btn-primary">
+    <i data-lucide="plus-circle"></i>
+    <span>Add Machine</span>
+</a>
+{% endblock %}
+
+{% block content %}
+<!-- Search & Filters Toolbar -->
+<div class="card" style="margin-bottom: 24px; padding: 16px;">
+    <form method="GET" style="display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 12px; align-items: center;">
+        <div style="position: relative;">
+            <input type="text" name="search" placeholder="Search by name or equipment code..." value="{{ search_query|default:'' }}" style="width: 100%; padding: 10px 12px 10px 38px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; color: var(--text-primary);">
+            <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); width: 18px; height: 18px;"></i>
+        </div>
+        
+        <select name="category" style="padding: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; color: var(--text-primary);">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+                <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+        </select>
+        
+        <select name="status" style="padding: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; color: var(--text-primary);">
+            <option value="">All Statuses</option>
+            {% for st in statuses %}
+                <option value="{{ st }}" {% if selected_status == st %}selected{% endif %}>{{ st }}</option>
+            {% endfor %}
+        </select>
+        
+        <div style="display: flex; gap: 8px;">
+            <button type="submit" class="btn btn-primary" style="padding: 10px 16px;">Apply</button>
+            {% if search_query or selected_category or selected_status %}
+                <a href="/machines/" class="btn btn-secondary" style="padding: 10px 16px; display: flex; align-items: center; justify-content: center;"><i data-lucide="x"></i></a>
+            {% endif %}
+        </div>
+    </form>
+</div>
+
+<!-- Machines Directory Grid -->
+{% if machines %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;">
+        {% for machine in machines %}
+            <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; position: relative;">
+                <div style="position: absolute; top: 16px; right: 16px;">
+                    <span class="badge badge-{% if machine.status == 'Active' %}success{% elif machine.status == 'Maintenance' %}warning{% else %}secondary{% endif %}">{{ machine.status }}</span>
+                </div>
+                
+                <div style="display: flex; gap: 16px; align-items: flex-start; margin-bottom: 20px;">
+                    <div style="width: 54px; height: 54px; border-radius: 12px; background: rgba(99, 102, 241, 0.1); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 24px;">
+                        <i data-lucide="cpu" style="width: 28px; height: 28px;"></i>
+                    </div>
+                    <div>
+                        <h3 style="font-size: 16px; font-weight: 700; color: var(--text-primary); margin: 0 0 4px 0;">{{ machine.machine_name }}</h3>
+                        <span style="font-size: 13px; color: var(--text-secondary); display: block; margin-bottom: 2px;">Zone: {{ machine.zone.name }}</span>
+                        <span style="font-size: 12px; font-family: monospace; color: var(--text-secondary);">Code: {{ machine.machine_code }}</span>
+                    </div>
+                </div>
+                
+                <div style="border-top: 1px solid var(--border); padding-top: 14px; margin-bottom: 16px; display: flex; flex-direction: column; gap: 12px; font-size: 13px;">
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="color: var(--text-secondary);">Category:</span>
+                        <span style="color: var(--text-primary); font-weight: 500;">{{ machine.category }}</span>
+                    </div>
+                    
+                    <!-- Health Score display if health record exists -->
+                    {% if machine.health_records.exists %}
+                        {% with health=machine.health_records.first %}
+                            <div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                                    <span style="color: var(--text-secondary);">Health Score:</span>
+                                    <span style="color: {% if health.health_score > 90 %}var(--success){% elif health.health_score > 70 %}var(--warning){% else %}var(--error){% endif %}; font-weight: 700;">{{ health.health_score }}%</span>
+                                </div>
+                                <div style="height: 6px; background: var(--surface-hover); border-radius: 3px; overflow: hidden;">
+                                    <div style="height: 100%; width: {{ health.health_score }}%; background: {% if health.health_score > 90 %}#10b981{% elif health.health_score > 70 %}#f59e0b{% else %}#ef4444{% endif %}; border-radius: 3px;"></div>
+                                </div>
+                            </div>
+                        {% endwith %}
+                    {% else %}
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="color: var(--text-secondary);">Health Score:</span>
+                            <span style="color: var(--text-secondary); font-style: italic;">No Telemetry</span>
+                        </div>
+                    {% endif %}
+ 
+                    <!-- Linked Sensors -->
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="color: var(--text-secondary);">Connected Sensors:</span>
+                        <span class="badge" style="background: var(--surface-hover); color: var(--text-primary); font-weight: 600;">{{ machine.sensors.count }}</span>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 10px;">
+                    <a href="/admin/machines/machine/{{ machine.id }}/change/" class="btn btn-secondary" style="flex: 1; text-align: center; justify-content: center; font-size: 13px; padding: 8px;">
+                        <i data-lucide="settings" style="width: 14px; height: 14px;"></i>
+                        <span>Configure Device</span>
+                    </a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card" style="padding: 60px; text-align: center; color: var(--text-secondary);">
+        <i data-lucide="cpu" style="width: 64px; height: 64px; color: var(--border); margin-bottom: 16px;"></i>
+        <h3 style="font-size: 18px; color: var(--text-primary); margin: 0 0 8px 0;">No Machines Found</h3>
+        <p style="margin: 0; font-size: 14px;">Try adjusting your filters or search query to locate equipment.</p>
+    </div>
+{% endif %}
+{% endblock %}

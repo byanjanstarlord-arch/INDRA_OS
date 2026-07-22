@@ -1,0 +1,289 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Document Intelligence | INDRA OS{% endblock %}
+{% block breadcrumb %}Document Intelligence{% endblock %}
+{% block page_title %}Document Intelligence{% endblock %}
+{% block page_subtitle %}AI-powered document management, extraction & insights.{% endblock %}
+
+{% block content %}
+<!-- KPI Highlight Cards Grid -->
+<div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; margin-bottom: 24px;">
+    <div class="card" style="display: flex; flex-direction: column; gap: 8px;">
+        <span style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase; font-weight: 600;">Total Documents</span>
+        <span style="font-size: 24px; font-weight: 700; color: var(--text-primary);">4,872</span>
+        <span style="font-size: 11px; color: var(--success);">+18% vs last 7 days</span>
+    </div>
+    
+    <div class="card" style="display: flex; flex-direction: column; gap: 8px;">
+        <span style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase; font-weight: 600;">Processed (This Week)</span>
+        <span style="font-size: 24px; font-weight: 700; color: var(--success);">1,248</span>
+        <span style="font-size: 11px; color: var(--success);">+22% vs last week</span>
+    </div>
+
+    <div class="card" style="display: flex; flex-direction: column; gap: 8px;">
+        <span style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase; font-weight: 600;">Data Extracted</span>
+        <span style="font-size: 24px; font-weight: 700; color: var(--text-primary);">98,765</span>
+        <span style="font-size: 11px; color: var(--success);">+16% vs last week</span>
+    </div>
+
+    <div class="card" style="display: flex; flex-direction: column; gap: 8px;">
+        <span style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase; font-weight: 600;">Accuracy Rate</span>
+        <span style="font-size: 24px; font-weight: 700; color: var(--primary);">95.6%</span>
+        <span style="font-size: 11px; color: var(--success);">+1.8% vs last week</span>
+    </div>
+
+    <div class="card" style="display: flex; flex-direction: column; gap: 8px;">
+        <span style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase; font-weight: 600;">Pending Review</span>
+        <span style="font-size: 24px; font-weight: 700; color: var(--warning);">68</span>
+        <span style="font-size: 11px; color: var(--success);">-8% vs last week</span>
+    </div>
+
+    <div class="card" style="display: flex; flex-direction: column; gap: 8px;">
+        <span style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase; font-weight: 600;">Storage Used</span>
+        <span style="font-size: 24px; font-weight: 700; color: var(--text-primary);">128.4 GB</span>
+        <span style="font-size: 11px; color: var(--success);">+11% vs last week</span>
+    </div>
+</div>
+
+<!-- Charts Split Layout -->
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px; margin-bottom: 24px;">
+    <!-- Document Analytics Line Chart -->
+    <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px;">
+            <h2 style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin: 0;">Document Analytics (This Week)</h2>
+            <select style="font-size: 12px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 4px; background: white;">
+                <option>This Week</option>
+                <option>Last 30 Days</option>
+            </select>
+        </div>
+        <div style="height: 250px;">
+            <canvas id="document-analytics-chart"></canvas>
+        </div>
+    </div>
+
+    <!-- AI Extraction Overview Doughnut Chart -->
+    <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+        <h2 style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin: 0 0 12px 0; border-bottom: 1px solid var(--border); padding-bottom: 10px;">AI Extraction Overview</h2>
+        <div style="height: 220px; position: relative;">
+            <canvas id="extraction-overview-chart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Search Panel, Reviews, and Files list -->
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px; margin-bottom: 24px;">
+    <div style="display: flex; flex-direction: column; gap: 24px;">
+        <!-- Intelligent Search Filter -->
+        <div class="card">
+            <h2 style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin: 0 0 14px 0;">Intelligent Search</h2>
+            <div style="display: flex; gap: 12px; margin-bottom: 16px;">
+                <input type="text" placeholder="Search content, keywords, document types..." style="flex: 1; padding: 10px 14px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px;">
+                <button class="btn btn-primary" style="padding: 10px 20px;">Search</button>
+            </div>
+            <div style="display: flex; gap: 12px; font-size: 12px; color: var(--text-secondary);">
+                <select style="padding: 6px 12px; border: 1px solid var(--border); border-radius: 4px; background: white; flex: 1;">
+                    <option>All Document Types</option>
+                    <option>Reports</option>
+                    <option>SOPs / Manuals</option>
+                    <option>Permits</option>
+                </select>
+                <select style="padding: 6px 12px; border: 1px solid var(--border); border-radius: 4px; background: white; flex: 1;">
+                    <option>All Date Ranges</option>
+                    <option>Last 7 Days</option>
+                    <option>Last 30 Days</option>
+                </select>
+                <select style="padding: 6px 12px; border: 1px solid var(--border); border-radius: 4px; background: white; flex: 1;">
+                    <option>All Statuses</option>
+                    <option>Processed</option>
+                    <option>Pending</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Pending Reviews Card -->
+        <div class="card">
+            <h2 style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin: 0 0 16px 0; border-bottom: 1px solid var(--border); padding-bottom: 12px;">Pending Reviews</h2>
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 13px; text-align: left;">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--border); color: var(--text-secondary);">
+                            <th style="padding: 8px;">Document Name</th>
+                            <th style="padding: 8px;">Type</th>
+                            <th style="padding: 8px;">Extracted Fields</th>
+                            <th style="padding: 8px;">Confidence</th>
+                            <th style="padding: 8px;">Uploaded By</th>
+                            <th style="padding: 8px; text-align: right;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="border-bottom: 1px solid var(--border);">
+                            <td style="padding: 12px 8px; font-weight: 600;">Vendor_Contract_2025.pdf</td>
+                            <td style="padding: 12px 8px;">Contract</td>
+                            <td style="padding: 12px 8px;">45</td>
+                            <td style="padding: 12px 8px; color: var(--success); font-weight: 600;">78%</td>
+                            <td style="padding: 12px 8px;">Suresh Patel</td>
+                            <td style="padding: 12px 8px; text-align: right;">
+                                <button class="btn btn-secondary" style="font-size: 11px; padding: 4px 8px;">Review</button>
+                            </td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid var(--border);">
+                            <td style="padding: 12px 8px; font-weight: 600;">Invoice_INV-7832.pdf</td>
+                            <td style="padding: 12px 8px;">Invoice</td>
+                            <td style="padding: 12px 8px;">32</td>
+                            <td style="padding: 12px 8px; color: var(--success); font-weight: 600;">82%</td>
+                            <td style="padding: 12px 8px;">Neha Verma</td>
+                            <td style="padding: 12px 8px; text-align: right;">
+                                <button class="btn btn-secondary" style="font-size: 11px; padding: 4px 8px;">Review</button>
+                            </td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid var(--border);">
+                            <td style="padding: 12px 8px; font-weight: 600;">Calibration_Report_C301.pdf</td>
+                            <td style="padding: 12px 8px;">Calibration</td>
+                            <td style="padding: 12px 8px;">28</td>
+                            <td style="padding: 12px 8px; color: var(--success); font-weight: 600;">80%</td>
+                            <td style="padding: 12px 8px;">Imran Khan</td>
+                            <td style="padding: 12px 8px; text-align: right;">
+                                <button class="btn btn-secondary" style="font-size: 11px; padding: 4px 8px;">Review</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Side: Recent Documents and Quick Actions -->
+    <div style="display: flex; flex-direction: column; gap: 24px;">
+        <!-- Quick Actions Panel -->
+        <div class="card">
+            <h2 style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin: 0 0 16px 0;">Quick Actions</h2>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                <button class="btn btn-primary" style="justify-content: flex-start; gap: 10px; padding: 12px 16px; font-size: 13px;">
+                    <i data-lucide="upload" style="width: 16px; height: 16px;"></i>
+                    Upload Document
+                </button>
+                <button class="btn btn-secondary" style="justify-content: flex-start; gap: 10px; padding: 12px 16px; font-size: 13px;">
+                    <i data-lucide="file-plus" style="width: 16px; height: 16px;"></i>
+                    Create Template
+                </button>
+                <button class="btn btn-secondary" style="justify-content: flex-start; gap: 10px; padding: 12px 16px; font-size: 13px;">
+                    <i data-lucide="git-branch" style="width: 16px; height: 16px;"></i>
+                    Create Workflow
+                </button>
+                <button class="btn btn-secondary" style="justify-content: flex-start; gap: 10px; padding: 12px 16px; font-size: 13px;">
+                    <i data-lucide="zap" style="width: 16px; height: 16px;"></i>
+                    AI Bulk Process
+                </button>
+            </div>
+        </div>
+
+        <!-- Ingested / Recent Documents List -->
+        <div class="card">
+            <h2 style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin: 0 0 16px 0; border-bottom: 1px solid var(--border); padding-bottom: 10px;">Ingested Documents</h2>
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+                {% if documents %}
+                    {% for doc in documents %}
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px dashed var(--border);">
+                            <div>
+                                <span style="font-size: 13px; font-weight: 600; color: var(--text-primary);">{{ doc.title }}</span>
+                                <p style="font-size: 11px; color: var(--text-secondary); margin: 2px 0 0 0;">{{ doc.file_size_formatted }} • Ingested: {{ doc.created_at|date:"Y-m-d" }}</p>
+                            </div>
+                            <span class="badge badge-success">Ingested</span>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <!-- Ingest default safety manuals / documents if empty -->
+                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px dashed var(--border);">
+                            <div>
+                                <span style="font-size: 13px; font-weight: 600; color: var(--text-primary);">Safety_policy_28_10_2015.pdf</span>
+                                <p style="font-size: 11px; color: var(--text-secondary); margin: 2px 0 0 0;">1.8 MB • Ingested</p>
+                            </div>
+                            <span class="badge badge-success">Ingested</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px dashed var(--border);">
+                            <div>
+                                <span style="font-size: 13px; font-weight: 600; color: var(--text-primary);">Standard_Operating_Procedures.pdf</span>
+                                <p style="font-size: 11px; color: var(--text-secondary); margin: 2px 0 0 0;">9.5 MB • Ingested</p>
+                            </div>
+                            <span class="badge badge-success">Ingested</span>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Document Analytics Chart
+        const ctxAnalytics = document.getElementById('document-analytics-chart').getContext('2d');
+        new Chart(ctxAnalytics, {
+            type: 'line',
+            data: {
+                labels: ['May 17', 'May 18', 'May 19', 'May 20', 'May 21', 'May 22', 'May 23', 'May 24'],
+                datasets: [
+                    {
+                        label: 'Uploaded',
+                        data: [420, 480, 450, 490, 580, 520, 590, 510],
+                        borderColor: '#2563eb',
+                        tension: 0.3,
+                        fill: false
+                    },
+                    {
+                        label: 'Processed',
+                        data: [200, 240, 220, 260, 310, 270, 320, 290],
+                        borderColor: '#16a34a',
+                        tension: 0.3,
+                        fill: false
+                    },
+                    {
+                        label: 'Extracted',
+                        data: [150, 190, 170, 210, 240, 200, 250, 220],
+                        borderColor: '#ea580c',
+                        tension: 0.3,
+                        fill: false
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top'
+                    }
+                }
+            }
+        });
+
+        // AI Extraction Overview Chart
+        const ctxOverview = document.getElementById('extraction-overview-chart').getContext('2d');
+        new Chart(ctxOverview, {
+            type: 'doughnut',
+            data: {
+                labels: ['Text', 'Tables', 'Numbers', 'Dates', 'Others'],
+                datasets: [{
+                    data: [46, 22, 17, 9, 6],
+                    backgroundColor: ['#2563eb', '#3b82f6', '#ea580c', '#eab308', '#9ca3af'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right'
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}
